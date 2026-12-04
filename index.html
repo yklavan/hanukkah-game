@@ -108,6 +108,8 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 // The family roster (names, photos, moderators) is encrypted with the game code in roster.enc.json.
 let ROSTER=[];
 const VOTE_SECONDS=60;
+const SESSION_MINUTES=30;   // auto logout this long after entering the code (waits for a running game to finish)
+const END_LOGOUT_SECONDS=120; // auto logout this long after the game ends
 let ROOM=null;
 // Firebase web config (public identifiers, not secrets).
 const FB_CONFIG={apiKey:"AIzaSyDtE6mepEa1PkHeAl1NYLJAoPBhWm5PQK0",authDomain:"hanukkah-game-30cac.firebaseapp.com",databaseURL:"https://hanukkah-game-30cac-default-rtdb.europe-west1.firebasedatabase.app",projectId:"hanukkah-game-30cac",appId:"1:798011474237:web:c16202c8d51726e5c28554"};
@@ -139,7 +141,7 @@ const Q=[
 const T={
 title:["Who's most likely?","מי הכי סביר?"],
 loading:["Loading the game…","טוען את המשחק…"],
-gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],
+gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 2 minutes.","בעוד 2 דקות כולם יוצאו מהמשחק."],
 whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
 notMe:["Not you?","לא את/ה?"],
 online:["Here now","מחוברים עכשיו"],
@@ -263,7 +265,7 @@ function render(){
     h+=isMod()?'':`<p class="note">${esc(t('waitMod'))}</p><p class="note">${esc(t('modIs',{m:mods}))}</p>`;
     if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><label class="ck"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> ${esc(t('shuffle'))}</label><div class="row"><button class="btn hot" id="startB">${esc(t('start'))}</button></div>`;
   }else if(S.phase==='end'){
-    h=`${menorah(8)}<p class="q">${esc(t('endH'))}</p>`;
+    h=`${menorah(8)}<p class="q">${esc(t('endH'))}</p>${endTimer?`<p class="note">${esc(t('endOut'))}</p>`:''}`;
     if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
   }else{
     const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
@@ -304,6 +306,7 @@ document.addEventListener('click',async e=>{
   if(el.id==='lEn'||el.id==='lHe'){L=el.id==='lHe'?1:0;ls.set('wml-lang',L?'he':'en');render();return}
   if(el.id==='musB'){musicOn=!musicOn;ls.set('wml-music',musicOn?'on':'off');render();return}
   if(el.dataset.me){me=byId(el.dataset.me);ls.set('wml-me',me.id);connect();render();return}
+  if(el.id==='logoutB'){logout();return}
   if(el.id==='notMe'){if(roomRef&&me)roomRef.child('online/'+me.id).remove();me=null;ls.del('wml-me');render();return}
   if(el.classList.contains('nm')){pick[el.dataset.k]=el.dataset.id;render();return}
   if(el.id==='chgB'){editing=true;const m=mine();pick={a:m.a,b:m.b};render();return}
@@ -330,7 +333,7 @@ async function unlock(raw,typed){
     ROSTER=JSON.parse(new TextDecoder().decode(plain));
     const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:'+code)));
     ROOM=[...h.slice(0,4)].map(x=>String.fromCharCode(65+x%26)).join('');
-    ls.set('wml-code',code);me=byId(ls.get('wml-me')||'')||null;connect();loadSong();
+    ls.set('wml-code',code);if(typed||!ls.get('wml-at'))ls.set('wml-at',String(Date.now()));ls.del('wml-out');if(flash==='out')flash='';me=byId(ls.get('wml-me')||'')||null;connect();loadSong();
   }catch(e){ROSTER=[];if(typed)gateErr='gateErr';else ls.del('wml-code')}
   unlocking=false;render();
 }
@@ -346,7 +349,16 @@ setInterval(()=>{
   syncMusic();
 },1000);
 
-let connected=false;
+let connected=false,prevPhase=null,endTimer=null;
+// Logs this phone out completely: forgets the code, the chosen name and the login time.
+function logout(){
+  try{if(roomRef&&me)roomRef.child('online/'+me.id).remove()}catch(e){}
+  ['wml-code','wml-me','wml-at'].forEach(k=>ls.del(k));ls.set('wml-out','1');
+  setTimeout(()=>location.reload(),300);
+}
+// Session limit: logged in longer than SESSION_MINUTES and no game round is running.
+function sessionExpired(){const at=+ls.get('wml-at')||0;return at&&Date.now()-at>SESSION_MINUTES*60000}
+setInterval(()=>{if(ROSTER.length&&sessionExpired()&&!(S.phase==='vote'||S.phase==='reveal'))logout()},5000);
 function connect(){
   if(connected||!rdb||!me||!ROOM)return;connected=true;
   roomRef=rdb.ref('rooms/'+ROOM);
@@ -360,6 +372,9 @@ function connect(){
     if(!S.order.length)S.order=shuffled(Q.length,false);
     if(S.i>=S.order.length)S.i=0;
     if(S.round!==r){pick={a:null,b:null};editing=false}
+    if(S.phase==='end'&&prevPhase&&prevPhase!=='end'&&!endTimer)endTimer=setTimeout(logout,END_LOGOUT_SECONDS*1000);
+    if(S.phase!=='end'&&endTimer){clearTimeout(endTimer);endTimer=null}
+    prevPhase=S.phase;
     render();
   },e=>{clearTimeout(timer);flash=String(e.message||e);render()});
   roomRef.child('votes').on('value',s=>{votes=s.val()||{};render()});
@@ -368,6 +383,8 @@ function connect(){
 window.addEventListener('beforeunload',()=>{if(roomRef&&me)roomRef.child('online/'+me.id).remove()});
 
 try{firebase.initializeApp(FB_CONFIG);rdb=firebase.database()}catch(e){flash=String(e.message||e)}
+if(ls.get('wml-code')&&sessionExpired()){['wml-code','wml-me','wml-at'].forEach(k=>ls.del(k));ls.set('wml-out','1')}
+if(ls.get('wml-out'))flash='out';
 render();if(ls.get('wml-code'))unlock(ls.get('wml-code'),false);
 }
 </script>
