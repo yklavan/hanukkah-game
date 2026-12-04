@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מי הכי סביר?</title>
+<title>מסיבת חנוקלייבן תשפ"ז | Klavan Chanuka Game Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a warm family party game, playful but tidy.
    IDEA: the Hanukkah menorah on the windowsill; each vote lights a candle.
    PICTURE: a large menorah over the question card, candles igniting as votes arrive.
-   COLOUR and TYPE: Hanukkah blue field, white card, flame orange accent; Rubik (Latin + Hebrew).
+   COLOUR and TYPE: purple field, white card, flame orange accent; Rubik (Latin + Hebrew).
    LAYOUT: one column; menorah, question, name buttons, results; host bar at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0b1533);--field:light-dark(#2251c9,#132a6b);--card:light-dark(#fff,#16244f);--ink:light-dark(#0f1a3a,#eef2ff);--soft:light-dark(#5a6688,#a9b4d6);--line:light-dark(#d9e1f5,#2a3a70);--flame:#ff6a2b;--gold:#f3c33c;--pick:light-dark(#e8eeff,#22357a)}
+:root{color-scheme:light dark;--bg:light-dark(#8a4fd6,#2a0f52);--field:light-dark(#5b2199,#3d1670);--card:light-dark(#fff,#2a1450);--ink:light-dark(#24113f,#f4eeff);--soft:light-dark(#6c5a88,#c4b2dc);--line:light-dark(#e6dbf5,#452a70);--flame:#ff6a2b;--gold:#f3c33c;--pick:light-dark(#f0e6ff,#43207a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--field);color:#fff;padding:18px max(5vw,16px) 90px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05;font-weight:800}
+header h1{margin:0;font-size:clamp(22px,5vw,34px);line-height:1.1;font-weight:800}
+header h1 small{display:block;font-size:.5em;font-weight:500;opacity:.85;margin-top:3px}
 .lang{display:flex;gap:4px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px}
 .lang button{border:0;background:none;color:#fff;font:500 15px Rubik,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
-.lang button[aria-pressed=true]{background:#fff;color:#2251c9}
+.lang button[aria-pressed=true]{background:#fff;color:#6b2fb3}
 main{max-width:760px;margin:-80px auto 0;padding:0 16px 40px}
-.card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(10,25,80,.15);padding:clamp(18px,4vw,32px);margin-bottom:18px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(50,15,80,.15);padding:clamp(18px,4vw,32px);margin-bottom:18px}
 .menorah{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 6px}
 .meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
 .q{font-size:clamp(22px,4.4vw,30px);line-height:1.2;font-weight:700;margin:10px 0 18px;text-wrap:balance}
@@ -52,10 +53,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--flame);outline-
 .players button{border:0;background:none;color:var(--soft);font-size:20px;width:32px;height:32px;border-radius:50%;cursor:pointer}
 input[type=text]{font:16px Rubik,sans-serif;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);flex:1 1 180px}
 label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
-.host{border:2px dashed var(--line);box-shadow:none;background:transparent}
-.host h2{font-size:16px;color:var(--soft);font-weight:500}
+.host{border:2px dashed rgba(255,255,255,.6);box-shadow:none;background:rgba(255,255,255,.08)}
+.host h2{font-size:16px;color:#fff;font-weight:500}
 .lnk{border:0;background:none;color:var(--field);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:36px}
-:root[data-theme=dark] .lnk{color:#9db4ff}
+:root[data-theme=dark] .lnk{color:#cbb0ff}
 .banner{background:#fff4e5;color:#6b3a00;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
 ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 @keyframes glow{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
@@ -79,7 +80,7 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 .hdr{display:flex;gap:8px;align-items:center}
 .me{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;margin:0 0 10px;min-height:28px}
 .me .lnk{color:#fff;padding:0 2px}
-.me .av{background:#fff;color:#2251c9}
+.me .av{background:#fff;color:#6b2fb3}
 .me:empty{display:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -87,7 +88,7 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 </head>
 <body>
 <header>
-  <h1 id="title">מי הכי סביר?</h1>
+  <h1 id="title">מסיבת חנוקלייבן תשפ"ז</h1>
   <div class="hdr">
     <button class="icon" id="musB" aria-label="Music"></button>
     <div class="lang" role="group" aria-label="Language">
@@ -139,7 +140,7 @@ const Q=[
 [3,"Who would spend a million dollars the fastest, and what would they buy first?","מי היה מבזבז מיליון דולר הכי מהר, ומה היה קונה קודם?"],
 [3,"Who is most likely to befriend an alien if a spaceship landed in the backyard?","מי הכי סביר שיתיידד עם חייזר אם חללית הייתה נוחתת בחצר?"]];
 const T={
-title:["Who's most likely?","מי הכי סביר?"],
+title:["Klavan Chanuka Game Night","מסיבת חנוקלייבן תשפ\"ז"],
 loading:["Loading the game…","טוען את המשחק…"],
 gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 2 minutes.","בעוד 2 דקות כולם יוצאו מהמשחק."],
 whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
@@ -231,7 +232,7 @@ function menorah(n){
   const from=litPrev;litPrev=n;
   // 8 candles lit from the right, like the holiday; raised shamash always lit
   const xs=[40,85,130,175,285,330,375,420],c=[],x0=x=>xs.indexOf(x);
-  const cand=(x,y,h,lit,k)=>`<rect x="${x-7}" y="${y}" width="14" height="${h}" rx="3" fill="${k?'#f3c33c':'#e9eefc'}" stroke="#2251c9" stroke-opacity=".25"/>`+(lit?`<g${k||7-x0(x)<from?'':' class="fl"'}><ellipse cx="${x}" cy="${y-12}" rx="7" ry="13" fill="#ff6a2b"/><ellipse cx="${x}" cy="${y-8}" rx="3.5" ry="7" fill="#ffd27a"/></g>`:`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-5}" stroke="#5a6688" stroke-width="2"/>`);
+  const cand=(x,y,h,lit,k)=>`<rect x="${x-7}" y="${y}" width="14" height="${h}" rx="3" fill="${k?'#f3c33c':'#e9eefc'}" stroke="#6b2fb3" stroke-opacity=".25"/>`+(lit?`<g${k||7-x0(x)<from?'':' class="fl"'}><ellipse cx="${x}" cy="${y-12}" rx="7" ry="13" fill="#ff6a2b"/><ellipse cx="${x}" cy="${y-8}" rx="3.5" ry="7" fill="#ffd27a"/></g>`:`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-5}" stroke="#6c5a88" stroke-width="2"/>`);
   xs.forEach((x,i)=>c.push(cand(x,70,50,7-i<n,0)));
   c.push(cand(230,45,75,1,1));
   return `<svg class="menorah" viewBox="0 0 460 190" role="img" aria-label="${esc(String(n))}">
@@ -254,7 +255,7 @@ function timerHtml(){const s=left(),pct=Math.min(100,s/VOTE_SECONDS*100);return 
 
 function render(){
   document.documentElement.lang=L?'he':'en';document.documentElement.dir=L?'rtl':'ltr';
-  $('title').textContent=t('title');document.title=t('title');
+  $('title').innerHTML=`${esc(t('title'))}<small>${esc(T.title[1-L])}</small>`;document.title=T.title[1]+' | '+T.title[0];
   $('lEn').setAttribute('aria-pressed',!L);$('lHe').setAttribute('aria-pressed',!!L);
   $('musB').innerHTML=musicOn?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   $('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
