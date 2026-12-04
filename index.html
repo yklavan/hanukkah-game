@@ -191,22 +191,29 @@ const MEL=[62,65,69,67,65,64,62,57, 58,62,65,64,62,61,62,null, 62,65,69,72,70,69
 const BAS=[38,null,45,null,46,null,45,null, 43,null,45,null,38,null,45,null];
 function tone(m,dur,vol,type){if(m==null)return;const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime;o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+.05)}
 function musicTick(){tone(MEL[mStep%MEL.length],.5,.05,'triangle');if(mStep%2===0)tone(BAS[(mStep/2)%BAS.length],.9,.04,'sine');mStep++}
-function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){actx=null}}
+// iPhone: play even when the ring/silent switch is on silent (Safari 17+)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function newCtx(){const c=new(window.AudioContext||window.webkitAudioContext)();c.onstatechange=()=>syncMusic();return c}
+// Browsers only allow sound after a tap, so every tap/key tries to (re)start the audio
+function unlockAudio(){try{if(!actx)actx=newCtx();if(actx.state!=='running')actx.resume().then(syncMusic,()=>{})}catch(e){actx=null}}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{unlockAudio();syncMusic()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().then(syncMusic,()=>{})});
 // The song (encrypted with the game code in music.enc) plays when it is ready; the synth loop is the fallback.
 let songBuf=null,songSrc=null,songGain=null,gameKey=null;
 async function loadSong(){
   try{
     const raw=new Uint8Array(await (await fetch('music.enc',{cache:'no-cache'})).arrayBuffer());
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},gameKey,raw.slice(12));
-    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(!actx)actx=newCtx();
     songBuf=await new Promise((ok,no)=>actx.decodeAudioData(plain,ok,no));
     if(mTimer){clearInterval(mTimer);mTimer=null}
     syncMusic();
   }catch(e){songBuf=null}
 }
 window.musicState=()=>({song:!!songBuf,playing:!!songSrc,synth:!!mTimer,ctx:actx&&actx.state});
+const gameOn=()=>['vote','reveal','end'].includes(S.phase);
 function syncMusic(){
-  const want=musicOn&&actx&&actx.state==='running'&&me&&open();
+  const want=musicOn&&actx&&actx.state==='running'&&me&&gameOn(); // whole game, every screen, until logout
   if(songBuf){
     if(want&&!songSrc){songGain=actx.createGain();songGain.gain.value=.35;songSrc=actx.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;songSrc.connect(songGain).connect(actx.destination);songSrc.start()}
     else if(!want&&songSrc){try{songSrc.stop()}catch(e){}songSrc=null}
