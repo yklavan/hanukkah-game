@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מי הכי סביר?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm family party game, playful but tidy.
+   IDEA: the Hanukkah menorah on the windowsill; each vote lights a candle.
+   PICTURE: a large menorah over the question card, candles igniting as votes arrive.
+   COLOUR and TYPE: Hanukkah blue field, white card, flame orange accent; Rubik (Latin + Hebrew).
+   LAYOUT: one column; menorah, question, name buttons, results; host bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0b1533);--field:light-dark(#2251c9,#132a6b);--card:light-dark(#fff,#16244f);--ink:light-dark(#0f1a3a,#eef2ff);--soft:light-dark(#5a6688,#a9b4d6);--line:light-dark(#d9e1f5,#2a3a70);--flame:#ff6a2b;--gold:#f3c33c;--pick:light-dark(#e8eeff,#22357a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--field);color:#fff;padding:18px max(5vw,16px) 90px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05;font-weight:800}
+.lang{display:flex;gap:4px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px}
+.lang button{border:0;background:none;color:#fff;font:500 15px Rubik,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.lang button[aria-pressed=true]{background:#fff;color:#2251c9}
+main{max-width:760px;margin:-80px auto 0;padding:0 16px 40px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(10,25,80,.15);padding:clamp(18px,4vw,32px);margin-bottom:18px}
+.menorah{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 6px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.q{font-size:clamp(22px,4.4vw,30px);line-height:1.2;font-weight:700;margin:10px 0 18px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.role{font-weight:500;margin:14px 0 8px;color:var(--soft)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.nm{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:500 17px Rubik,sans-serif;cursor:pointer;padding:8px 10px}
+.nm[aria-pressed=true]{border-color:var(--field);background:var(--pick);box-shadow:inset 0 0 0 1px var(--field)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.btn{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font:700 17px Rubik,sans-serif;cursor:pointer;background:var(--field);color:#fff}
+.btn.alt{background:var(--pick);color:var(--ink)}
+.btn.hot{background:var(--flame)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.voted{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--pick);border-radius:999px;padding:4px 12px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0}
+.bar .t{height:30px;background:var(--pick);border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--field);border-radius:8px;transition:width .6s}
+.bar.win .t i{background:var(--flame)}
+.bar.win .n{font-weight:700}
+.bar .c{text-align:end;font-variant-numeric:tabular-nums}
+.winner{font-size:clamp(22px,4vw,28px);font-weight:800;margin:6px 0 4px}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.players span{display:inline-flex;align-items:center;gap:4px;background:var(--pick);border-radius:999px;padding:4px 6px 4px 14px;font-size:16px}
+.players button{border:0;background:none;color:var(--soft);font-size:20px;width:32px;height:32px;border-radius:50%;cursor:pointer}
+input[type=text]{font:16px Rubik,sans-serif;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);flex:1 1 180px}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.host{border:2px dashed var(--line);box-shadow:none;background:transparent}
+.host h2{font-size:16px;color:var(--soft);font-weight:500}
+.lnk{border:0;background:none;color:var(--field);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:36px}
+:root[data-theme=dark] .lnk{color:#9db4ff}
+.banner{background:#fff4e5;color:#6b3a00;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
+@keyframes glow{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:glow .5s ease-out}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}.bar .t i{transition:none}}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:12px}
+.who button,.nm{display:flex;flex-direction:column;align-items:center;gap:6px}
+.who button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 6px;font:500 16px Rubik,sans-serif;cursor:pointer;min-height:44px}
+.who button:hover{border-color:var(--field)}
+.av{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font:700 26px Rubik,sans-serif;color:#fff;background:var(--field)}
+.nm .av{width:48px;height:48px;font-size:20px}
+.nm{min-height:96px;justify-content:center}
+.sm{width:28px;height:28px;font-size:13px;display:inline-grid;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px}
+.timer{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.timer .tb{flex:1;height:10px;background:var(--pick);border-radius:99px;overflow:hidden}
+.timer .tb i{display:block;height:100%;background:var(--field);border-radius:99px}
+.timer.low .tb i{background:var(--flame)}.timer.low b{color:var(--flame)}
+.timer b{font:700 22px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.icon{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.hdr{display:flex;gap:8px;align-items:center}
+.me{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;margin:0 0 10px;min-height:28px}
+.me .lnk{color:#fff;padding:0 2px}
+.me .av{background:#fff;color:#2251c9}
+.me:empty{display:none}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+</head>
+<body>
+<header>
+  <h1 id="title">מי הכי סביר?</h1>
+  <div class="hdr">
+    <button class="icon" id="musB" aria-label="Music"></button>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lEn" aria-pressed="false">English</button>
+      <button id="lHe" aria-pressed="true">עברית</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="me" id="meBox"></div>
+  <div id="banner"></div>
+  <section class="card" id="stage"><p>טוען את המשחק…</p></section>
+  <section class="card" id="board" hidden></section>
+  <section class="card host" id="host" hidden></section>
+</main>
+<script>
+{
+// The family roster (names, photos, moderators) is encrypted with the game code in roster.enc.json.
+let ROSTER=[];
+const VOTE_SECONDS=60;
+let ROOM=null;
+// Firebase web config (public identifiers, not secrets).
+const FB_CONFIG={apiKey:"AIzaSyDtE6mepEa1PkHeAl1NYLJAoPBhWm5PQK0",authDomain:"hanukkah-game-30cac.firebaseapp.com",databaseURL:"https://hanukkah-game-30cac-default-rtdb.europe-west1.firebasedatabase.app",projectId:"hanukkah-game-30cac",appId:"1:798011474237:web:c16202c8d51726e5c28554"};
+
+const CATS=[["Mischief & Loyalty","שובבות ונאמנות"],["Everyday Chaos & Quirks","כאוס יומיומי ומוזרויות"],["Travel & Adventure","טיולים והרפתקאות"],["Hypotheticals & Superpowers","מה היה קורה אם, וכוחות על"]];
+const Q=[
+[0,"Who would you call first if you accidentally broke something expensive and needed to cover it up?","למי הייתם מתקשרים ראשון אם שברתם בטעות משהו יקר והייתם צריכים להסתיר את זה?"],
+[0,"Who is most likely to talk the family out of a speeding ticket?","מי הכי סביר שישכנע את השוטר לוותר למשפחה על דו״ח מהירות?"],
+[0,"If the whole family got stranded on a deserted island, who would accidentally start a fire, and who would put it out?","אם כל המשפחה הייתה נתקעת על אי בודד, מי היה מצית אש בטעות, ומי היה מכבה אותה?",[["Starts the fire","מצית את האש"],["Puts it out","מכבה אותה"]]],
+[0,"Who would actually keep a huge secret without dropping a single hint?","מי באמת היה שומר סוד ענק בלי לרמוז אפילו רמז אחד?"],
+[0,"If we planned a family bank heist, who would be the mastermind and who would trip the alarm?","אם היינו מתכננים שוד בנק משפחתי, מי היה המוח ומי היה מפעיל את האזעקה?",[["The mastermind","המוח"],["Trips the alarm","מפעיל את האזעקה"]]],
+[0,"Who is most likely to smuggle snacks into a movie theater like a covert operative?","מי הכי סביר שיבריח חטיפים לקולנוע כמו סוכן חשאי?"],
+[1,"Who takes the longest to get ready when everyone is already waiting in the car?","מי לוקח הכי הרבה זמן להתארגן כשכולם כבר מחכים באוטו?"],
+[1,"Who is most likely to survive a zombie apocalypse using only things found in the garage or kitchen?","מי הכי סביר שישרוד אפוקליפסת זומבים רק עם דברים מהמחסן או מהמטבח?"],
+[1,"Who would win a cooking competition using only random leftovers in the fridge?","מי היה מנצח בתחרות בישול רק עם שאריות אקראיות מהמקרר?"],
+[1,"Who is most likely to adopt a stray animal without asking anyone first?","מי הכי סביר שיאמץ חיה משוטטת בלי לשאול אף אחד?"],
+[1,"Who would accidentally become famous on the internet for something completely ridiculous?","מי היה מתפרסם בטעות באינטרנט בגלל משהו מגוחך לגמרי?"],
+[1,"Who is most likely to forget why they walked into a room, three times in a row?","מי הכי סביר שישכח למה נכנס לחדר, שלוש פעמים ברצף?"],
+[2,"Who refuses to ask for directions even when completely lost?","מי מסרב לשאול איך מגיעים גם כשהוא אבוד לגמרי?"],
+[2,"Who packs way too much for a weekend trip?","מי אורז הרבה יותר מדי לסוף שבוע?"],
+[2,"Who would try the weirdest food on a family vacation without hesitating?","מי היה טועם את האוכל הכי מוזר בחופשה משפחתית בלי לחשוב פעמיים?"],
+[2,"Who is most likely to miss a flight because they were browsing at the airport?","מי הכי סביר שיפספס טיסה כי הסתובב בחנויות בשדה התעופה?"],
+[2,"If everyone was dropped into a foreign city with no phone, who would find their way back first?","אם כולם היו מונחתים בעיר זרה בלי טלפון, מי היה מוצא את הדרך חזרה ראשון?"],
+[3,"Who would accidentally give away their secret identity within 24 hours of getting superpowers?","מי היה חושף בטעות את הזהות הסודית שלו תוך 24 שעות מקבלת כוחות על?"],
+[3,"Who would survive the longest in a horror movie, and who would investigate the strange noise in the basement?","מי היה שורד הכי הרבה זמן בסרט אימה, ומי היה יורד לבדוק את הרעש המוזר במרתף?",[["Survives the longest","שורד הכי הרבה זמן"],["Checks the basement","יורד לבדוק במרתף"]]],
+[3,"If everyone swapped bodies for a day, who would get caught pretending to be someone else first?","אם כולם היו מתחלפים בגופים ליום אחד, מי היה נתפס ראשון כשהוא מעמיד פנים שהוא מישהו אחר?"],
+[3,"Who would spend a million dollars the fastest, and what would they buy first?","מי היה מבזבז מיליון דולר הכי מהר, ומה היה קונה קודם?"],
+[3,"Who is most likely to befriend an alien if a spaceship landed in the backyard?","מי הכי סביר שיתיידד עם חייזר אם חללית הייתה נוחתת בחצר?"]];
+const T={
+title:["Who's most likely?","מי הכי סביר?"],
+loading:["Loading the game…","טוען את המשחק…"],
+gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],
+whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
+notMe:["Not you?","לא את/ה?"],
+online:["Here now","מחוברים עכשיו"],
+waitMod:["Waiting for the moderator to start.","מחכים למנחה שיתחיל את המשחק."],
+modIs:["Moderator: {m}","מנחה: {m}"],
+shuffle:["Shuffle the questions","ערבוב השאלות"],start:["Start the game","התחלת המשחק"],
+qOf:["Question {a} of {b}","שאלה {a} מתוך {b}"],
+vote:["Vote","הצבעה"],change:["Change my vote","שינוי ההצבעה"],
+yourVote:["Your vote is in. You can change it until time runs out.","ההצבעה שלך נקלטה. אפשר לשנות עד שהזמן נגמר."],
+timeUp:["Time's up! Waiting for the moderator.","הזמן נגמר! מחכים למנחה."],
+votesIn:["{n} of {t} voted","{n} מתוך {t} הצביעו"],
+reveal:["Reveal now","לחשוף עכשיו"],next:["Next question","השאלה הבאה"],finish:["See final results","לתוצאות הסופיות"],
+more:["+30 seconds","עוד 30 שניות"],
+story:["Tell us the story!","ספרו לנו את הסיפור!"],tie:["It's a tie!","תיקו!"],noVotes:["No votes this round.","לא היו הצבעות בסבב הזה."],
+board:["Most picked so far","מי נבחר הכי הרבה עד עכשיו"],
+endH:["That's the whole list. Happy Hanukkah!","סיימנו את כל השאלות. חג חנוכה שמח!"],
+again:["New game","משחק חדש"],
+hostH:["Moderator controls","כפתורי המנחה"],
+skip:["Skip this question","דילוג על השאלה"],end:["End the game","סיום המשחק"],
+slow:["Can't reach the game yet. Check the internet connection.","עדיין אין חיבור למשחק. בדקו את החיבור לאינטרנט."],
+musOn:["Music on","מוזיקה פועלת"],musOff:["Music off","מוזיקה כבויה"],
+someone:["Someone","מישהו"]};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let L=ls.get('wml-lang')==='en'?0:1;
+const t=(k,o={})=>T[k][L].replace(/\{(\w)\}/g,(_,v)=>o[v]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const byId=id=>ROSTER.find(p=>p.id===id);
+const av=(p,cls='')=>p&&p.photo?`<img class="av ${cls}" src="${esc(p.photo)}" alt="">`:`<span class="av ${cls}" aria-hidden="true">${esc(p?p.name.slice(0,1):'?')}</span>`;
+
+let rdb=null,roomRef=null,offset=0;
+let me=null,gateErr='',unlocking=false;
+let S={phase:'lobby',order:[],i:0,round:0,tally:{},shuffle:true,endsAt:0};
+let votes={},online={},pick={a:null,b:null},editing=false,flash='',busy=false,loaded=false;
+const isMod=()=>!!(me&&me.mod);
+const now=()=>Date.now()+offset;
+const q=()=>Q[S.order[S.i]];
+const roundVotes=()=>Object.entries(votes).filter(([id,v])=>v&&+v.round===S.round&&byId(id)).map(([id,v])=>({id,a:v.a==null?null:String(v.a),b:v.b==null?null:String(v.b)}));
+const mine=()=>me&&roundVotes().find(v=>v.id===me.id);
+const left=()=>Math.max(0,Math.ceil((S.endsAt-now())/1000));
+const open=()=>S.phase==='vote'&&left()>0;
+
+// ---- music: a soft original loop made with WebAudio, plays while voting is open ----
+let actx=null,musicOn=ls.get('wml-music')!=='off',mTimer=null,mStep=0;
+const MEL=[62,65,69,67,65,64,62,57, 58,62,65,64,62,61,62,null, 62,65,69,72,70,69,67,65, 64,65,67,64,62,61,62,null];
+const BAS=[38,null,45,null,46,null,45,null, 43,null,45,null,38,null,45,null];
+function tone(m,dur,vol,type){if(m==null)return;const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime;o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+.05)}
+function musicTick(){tone(MEL[mStep%MEL.length],.5,.05,'triangle');if(mStep%2===0)tone(BAS[(mStep/2)%BAS.length],.9,.04,'sine');mStep++}
+function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){actx=null}}
+function syncMusic(){const want=musicOn&&actx&&me&&open();if(want&&!mTimer){mStep=0;mTimer=setInterval(musicTick,330)}else if(!want&&mTimer){clearInterval(mTimer);mTimer=null}}
+
+let litPrev=0;
+function menorah(n){
+  const from=litPrev;litPrev=n;
+  // 8 candles lit from the right, like the holiday; raised shamash always lit
+  const xs=[40,85,130,175,285,330,375,420],c=[],x0=x=>xs.indexOf(x);
+  const cand=(x,y,h,lit,k)=>`<rect x="${x-7}" y="${y}" width="14" height="${h}" rx="3" fill="${k?'#f3c33c':'#e9eefc'}" stroke="#2251c9" stroke-opacity=".25"/>`+(lit?`<g${k||7-x0(x)<from?'':' class="fl"'}><ellipse cx="${x}" cy="${y-12}" rx="7" ry="13" fill="#ff6a2b"/><ellipse cx="${x}" cy="${y-8}" rx="3.5" ry="7" fill="#ffd27a"/></g>`:`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-5}" stroke="#5a6688" stroke-width="2"/>`);
+  xs.forEach((x,i)=>c.push(cand(x,70,50,7-i<n,0)));
+  c.push(cand(230,45,75,1,1));
+  return `<svg class="menorah" viewBox="0 0 460 190" role="img" aria-label="${esc(String(n))}">
+  <path d="M40 125 Q40 165 230 165 Q420 165 420 125 M85 125 Q85 155 230 155 Q375 155 375 125 M130 125 Q130 145 230 145 Q330 145 330 125 M175 125 Q175 135 230 135 Q285 135 285 125" fill="none" stroke="#f3c33c" stroke-width="7" stroke-linecap="round"/>
+  <rect x="224" y="120" width="12" height="52" fill="#f3c33c"/><rect x="190" y="170" width="80" height="12" rx="6" fill="#d8a52a"/>
+  ${xs.map(x=>`<rect x="${x-11}" y="118" width="22" height="8" rx="3" fill="#d8a52a"/>`).join('')}<rect x="219" y="118" width="22" height="8" rx="3" fill="#d8a52a"/>${c.join('')}</svg>`;
+}
+
+function tallyOf(key,vs){const m={};ROSTER.forEach(p=>m[p.id]=0);vs.forEach(v=>{if(v[key]!=null&&v[key] in m)m[v[key]]++});return m}
+function nameBtns(key,dis){return `<div class="names">${ROSTER.map(p=>`<button class="nm" data-k="${key}" data-id="${p.id}" aria-pressed="${pick[key]===p.id}" ${dis?'disabled':''}>${av(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`}
+function bars(key,vs,label){
+  const m=tallyOf(key,vs),arr=Object.entries(m).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...arr.map(a=>a[1]));
+  const top=arr[0]?arr[0][1]:0,win=arr.filter(a=>a[1]===top&&top>0).map(a=>a[0]);
+  let h=label?`<p class="role">${esc(label)}</p>`:'';
+  h+=top?`<p class="winner">${win.length>1?esc(t('tie'))+' ':''}${win.map(id=>av(byId(id),'sm')+' '+esc(byId(id).name)).join(' & ')}</p>`:`<p class="note">${esc(t('noVotes'))}</p>`;
+  h+=arr.filter(a=>a[1]>0||arr.length<=12).map(([id,c])=>`<div class="bar${win.includes(id)?' win':''}"><span class="n">${esc(byId(id).name)}</span><span class="t"><i style="width:${c/max*100}%"></i></span><span class="c">${c}</span></div>`).join('');
+  return h;
+}
+function timerHtml(){const s=left(),pct=Math.min(100,s/VOTE_SECONDS*100);return `<div class="timer${s<=10?' low':''}" id="tmr"><span class="tb"><i style="width:${pct}%"></i></span><b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b></div>`}
+
+function render(){
+  document.documentElement.lang=L?'he':'en';document.documentElement.dir=L?'rtl':'ltr';
+  $('title').textContent=t('title');document.title=t('title');
+  $('lEn').setAttribute('aria-pressed',!L);$('lHe').setAttribute('aria-pressed',!!L);
+  $('musB').innerHTML=musicOn?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  $('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
+  $('meBox').innerHTML=me?`${av(me,'sm')}<span>${esc(me.name)}</span> · <button class="lnk" id="notMe">${esc(t('notMe'))}</button>`:'';
+  $('banner').innerHTML=flash?`<div class="banner">${esc(T[flash]?t(flash):flash)}</div>`:'';
+  const st=$('stage'),hs=$('host'),bd=$('board');let h='',hh='';
+  if(!ROSTER.length){
+    st.innerHTML=`<h2>${esc(t('gateH'))}</h2><p class="note">${esc(t('gateP'))}</p><form id="gateF" class="row"><input type="password" id="gateIn" placeholder="${esc(t('gatePh'))}" autocomplete="off" ${unlocking?'disabled':''}><button class="btn" ${unlocking?'disabled':''}>${esc(t('gateBtn'))}</button></form>${gateErr?`<p class="note" style="color:var(--flame)">${esc(t(gateErr))}</p>`:''}`;
+    hs.hidden=true;bd.hidden=true;return;
+  }
+  if(!me){
+    st.innerHTML=`<h2>${esc(t('whoH'))}</h2><p class="note">${esc(t('whoP'))}</p><div class="who">${ROSTER.map(p=>`<button data-me="${p.id}">${av(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
+    hs.hidden=true;bd.hidden=true;syncMusic();return;
+  }
+  if(!loaded){st.innerHTML=`<p>${esc(t('loading'))}</p>`;hs.hidden=true;bd.hidden=true;return}
+  const here=ROSTER.filter(p=>online[p.id]);
+  const mods=ROSTER.filter(p=>p.mod).map(p=>p.name).join(', ');
+  if(S.phase==='lobby'){
+    h=`${menorah(Math.min(8,here.length))}<h2>${esc(t('online'))} (${here.length}/${ROSTER.length})</h2><div class="voted">${here.map(p=>`<span class="chip">${av(p,'sm')}${esc(p.name)}</span>`).join('')}</div>`;
+    h+=isMod()?'':`<p class="note">${esc(t('waitMod'))}</p><p class="note">${esc(t('modIs',{m:mods}))}</p>`;
+    if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><label class="ck"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> ${esc(t('shuffle'))}</label><div class="row"><button class="btn hot" id="startB">${esc(t('start'))}</button></div>`;
+  }else if(S.phase==='end'){
+    h=`${menorah(8)}<p class="q">${esc(t('endH'))}</p>`;
+    if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
+  }else{
+    const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
+    h=menorah(Math.min(8,n))+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span>${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
+    if(S.phase==='vote'){
+      h+=timerHtml();
+      if(op&&(!mv||editing)){
+        if(qq[3])h+=`<p class="role">${esc(qq[3][0][L])}</p>${nameBtns('a')}<p class="role">${esc(qq[3][1][L])}</p>${nameBtns('b')}`;else h+=nameBtns('a');
+        h+=`<div class="row"><button class="btn" id="voteB" ${pick.a&&(!qq[3]||pick.b)&&!busy?'':'disabled'}>${esc(t('vote'))}</button></div>`;
+      }else if(op)h+=`<p>${esc(t('yourVote'))}</p><div class="row"><button class="btn alt" id="chgB">${esc(t('change'))}</button></div>`;
+      else h+=`<p><b>${esc(t('timeUp'))}</b></p>`;
+      h+=`<p class="note">${esc(t('votesIn',{n,t:Math.max(n,here.length)}))}</p><div class="voted">${rv.map(v=>`<span class="chip">${av(byId(v.id),'sm')}${esc(byId(v.id).name)}</span>`).join('')}</div>`;
+      if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="revB">${esc(t('reveal'))}</button><button class="btn alt" id="moreB">${esc(t('more'))}</button><button class="btn alt" id="skipB">${esc(t('skip'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
+    }else{
+      h+=qq[3]?bars('a',rv,qq[3][0][L])+bars('b',rv,qq[3][1][L]):bars('a',rv);
+      if(n)h+=`<p class="note">${esc(t('story'))}</p>`;
+      if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="nextB">${esc(t(S.i+1<S.order.length?'next':'finish'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
+    }
+  }
+  st.innerHTML=h;hs.innerHTML=hh;hs.hidden=!hh;
+  const tl=Object.entries(S.tally||{}).filter(a=>a[1]>0&&byId(a[0])).sort((a,b)=>b[1]-a[1]);
+  bd.hidden=!tl.length||S.phase==='lobby';
+  bd.innerHTML=`<h2>${esc(t('board'))}</h2><ol class="lb">${tl.map(([id,c])=>`<li>${av(byId(id),'sm')} <bdi>${esc(byId(id).name)}</bdi> · ${c}</li>`).join('')}</ol>`;
+  syncMusic();
+}
+
+function ser(st){return{phase:st.phase,order:st.order,i:st.i,round:st.round,shuffle:st.shuffle,endsAt:st.endsAt||0,tally:st.tally||{}}}
+async function save(next){const prev=S;S=Object.assign({},S,next);render();try{await roomRef.child('state').set(ser(S))}catch(e){S=prev;flash=String(e.message||e);render()}}
+function shuffled(n,sh){const a=[...Array(n).keys()];if(sh)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function winnersOf(vs){const out=[];for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)for(const id in m)if(m[id]===top)out.push(id)}return out}
+let revealing=false;
+async function doReveal(){if(revealing||S.phase!=='vote')return;revealing=true;const tl=Object.assign({},S.tally);winnersOf(roundVotes()).forEach(id=>tl[id]=(tl[id]||0)+1);await save({phase:'reveal',tally:tl});revealing=false}
+const newVote=(extra)=>({phase:'vote',endsAt:now()+VOTE_SECONDS*1000,...extra});
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('button');if(!el)return;
+  unlockAudio();
+  if(el.id==='lEn'||el.id==='lHe'){L=el.id==='lHe'?1:0;ls.set('wml-lang',L?'he':'en');render();return}
+  if(el.id==='musB'){musicOn=!musicOn;ls.set('wml-music',musicOn?'on':'off');render();return}
+  if(el.dataset.me){me=byId(el.dataset.me);ls.set('wml-me',me.id);connect();render();return}
+  if(el.id==='notMe'){if(roomRef&&me)roomRef.child('online/'+me.id).remove();me=null;ls.del('wml-me');render();return}
+  if(el.classList.contains('nm')){pick[el.dataset.k]=el.dataset.id;render();return}
+  if(el.id==='chgB'){editing=true;const m=mine();pick={a:m.a,b:m.b};render();return}
+  if(el.id==='voteB'){if(!open())return;busy=true;render();const v={round:S.round,a:pick.a};if(pick.b)v.b=pick.b;
+    try{await roomRef.child('votes/'+me.id).set(v);editing=false}catch(err){flash=String(err.message||err)}busy=false;render();return}
+  if(!isMod())return;
+  if(el.id==='startB'){pick={a:null,b:null};await save(newVote({order:shuffled(Q.length,S.shuffle),i:0,round:(S.round||0)+1,tally:{}}));return}
+  if(el.id==='revB'){await doReveal();return}
+  if(el.id==='moreB'){await save({endsAt:Math.max(now(),S.endsAt)+30000});return}
+  if(el.id==='nextB'||el.id==='skipB'){if(S.i+1<S.order.length)await save(newVote({i:S.i+1,round:S.round+1}));else await save({phase:'end'});return}
+  if(el.id==='endB'){await save({phase:'end'});return}
+  if(el.id==='againB'){await save({phase:'lobby'});return}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='gateF')return;e.preventDefault();unlockAudio();unlock($('gateIn').value,true)});
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(raw,typed){
+  const code=String(raw||'').trim().replace(/\s+/g,'');if(!code)return;
+  unlocking=true;gateErr='';render();
+  try{
+    const enc=await (await fetch('roster.enc.json',{cache:'no-cache'})).json();
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
+    ROSTER=JSON.parse(new TextDecoder().decode(plain));
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:'+code)));
+    ROOM=[...h.slice(0,4)].map(x=>String.fromCharCode(65+x%26)).join('');
+    ls.set('wml-code',code);me=byId(ls.get('wml-me')||'')||null;connect();
+  }catch(e){ROSTER=[];if(typed)gateErr='gateErr';else ls.del('wml-code')}
+  unlocking=false;render();
+}
+document.addEventListener('change',e=>{if(e.target.id==='shuf'&&isMod())save({shuffle:e.target.checked})});
+
+// once a second: update the countdown, close voting at zero, and let the moderator's phone reveal automatically
+setInterval(()=>{
+  if(S.phase!=='vote'||!me)return;
+  const tm=$('tmr');
+  if(tm){const s=left();tm.className='timer'+(s<=10?' low':'');tm.querySelector('i').style.width=Math.min(100,s/VOTE_SECONDS*100)+'%';tm.querySelector('b').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  if(!open()&&$('voteB')||!open()&&$('chgB'))render();
+  if(isMod()){const here=ROSTER.filter(p=>online[p.id]).length,n=roundVotes().length;if(!open()||(here>1&&n>=here))doReveal()}
+  syncMusic();
+},1000);
+
+let connected=false;
+function connect(){
+  if(connected||!rdb||!me||!ROOM)return;connected=true;
+  roomRef=rdb.ref('rooms/'+ROOM);
+  const timer=setTimeout(()=>{flash='slow';render()},10000);
+  rdb.ref('.info/serverTimeOffset').on('value',s=>{offset=+s.val()||0});
+  rdb.ref('.info/connected').on('value',s=>{if(s.val()&&me){const r=roomRef.child('online/'+me.id);r.onDisconnect().remove();r.set(true)}});
+  roomRef.child('state').on('value',s=>{
+    clearTimeout(timer);if(flash==='slow')flash='';loaded=true;
+    const d=s.val()||{},r=S.round;
+    S={phase:['lobby','vote','reveal','end'].includes(d.phase)?d.phase:'lobby',order:(Array.isArray(d.order)?d.order:Object.values(d.order||{})).map(Number).filter(n=>Q[n]),i:+d.i||0,round:+d.round||0,shuffle:d.shuffle!==false,endsAt:+d.endsAt||0,tally:d.tally&&typeof d.tally==='object'?d.tally:{}};
+    if(!S.order.length)S.order=shuffled(Q.length,false);
+    if(S.i>=S.order.length)S.i=0;
+    if(S.round!==r){pick={a:null,b:null};editing=false}
+    render();
+  },e=>{clearTimeout(timer);flash=String(e.message||e);render()});
+  roomRef.child('votes').on('value',s=>{votes=s.val()||{};render()});
+  roomRef.child('online').on('value',s=>{online=s.val()||{};render()});
+}
+window.addEventListener('beforeunload',()=>{if(roomRef&&me)roomRef.child('online/'+me.id).remove()});
+
+try{firebase.initializeApp(FB_CONFIG);rdb=firebase.database()}catch(e){flash=String(e.message||e)}
+render();if(ls.get('wml-code'))unlock(ls.get('wml-code'),false);
+}
+</script>
+</body>
+</html>
