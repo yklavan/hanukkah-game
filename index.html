@@ -215,6 +215,18 @@ function syncMusic(){
 }
 
 let litPrev=0;
+// First day (25 Kislev) of Hanukkah, Gregorian, 5787-5796. Night 1 is lit the evening before.
+const HANUKKAH_DAY1=['2026-12-05','2027-12-25','2028-12-13','2029-12-02','2030-12-21','2031-12-10','2032-11-28','2033-12-17','2034-12-07','2035-12-26'];
+const NIGHTFALL_HOUR=17; // Israel time: a new Hebrew day starts at nightfall
+// Candles for tonight: 1-8 during Hanukkah (Israel time), otherwise 8.
+function candles(){
+  try{
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now())).map(x=>[x.type,x.value]));
+    let day=Date.UTC(+p.year,+p.month-1,+p.day);if(+p.hour>=NIGHTFALL_HOUR)day+=864e5; // the Hebrew day it already is
+    for(const d of HANUKKAH_DAY1){const k=Math.round((day-Date.parse(d))/864e5)+1;if(k>=1&&k<=8)return k}
+  }catch(e){}
+  return 8;
+}
 function menorah(n){
   const from=litPrev;litPrev=n;
   // 8 candles lit from the right, like the holiday; raised shamash always lit
@@ -261,15 +273,15 @@ function render(){
   const here=ROSTER.filter(p=>online[p.id]);
   const mods=ROSTER.filter(p=>p.mod).map(p=>p.name).join(', ');
   if(S.phase==='lobby'){
-    h=`${menorah(Math.min(8,here.length))}<h2>${esc(t('online'))} (${here.length}/${ROSTER.length})</h2><div class="voted">${here.map(p=>`<span class="chip">${av(p,'sm')}${esc(p.name)}</span>`).join('')}</div>`;
+    h=`${menorah(candles())}<h2>${esc(t('online'))} (${here.length}/${ROSTER.length})</h2><div class="voted">${here.map(p=>`<span class="chip">${av(p,'sm')}${esc(p.name)}</span>`).join('')}</div>`;
     h+=isMod()?'':`<p class="note">${esc(t('waitMod'))}</p><p class="note">${esc(t('modIs',{m:mods}))}</p>`;
     if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><label class="ck"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> ${esc(t('shuffle'))}</label><div class="row"><button class="btn hot" id="startB">${esc(t('start'))}</button></div>`;
   }else if(S.phase==='end'){
-    h=`${menorah(8)}<p class="q">${esc(t('endH'))}</p>${endTimer?`<p class="note">${esc(t('endOut'))}</p>`:''}`;
+    h=`${menorah(candles())}<p class="q">${esc(t('endH'))}</p>${endTimer?`<p class="note">${esc(t('endOut'))}</p>`:''}`;
     if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
   }else{
     const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
-    h=menorah(Math.min(8,n))+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span>${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
+    h=menorah(candles())+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span>${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
     if(S.phase==='vote'){
       h+=timerHtml();
       if(op&&(!mv||editing)){
