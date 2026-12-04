@@ -143,7 +143,7 @@ title:["Who's most likely?","מי הכי סביר?"],
 loading:["Loading the game…","טוען את המשחק…"],
 gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 2 minutes.","בעוד 2 דקות כולם יוצאו מהמשחק."],
 whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
-notMe:["Not you?","לא את/ה?"],
+notMe:["Not you?","לא את/ה?"],logout:["Log out","יציאה"],
 online:["Here now","מחוברים עכשיו"],
 waitMod:["Waiting for the moderator to start.","מחכים למנחה שיתחיל את המשחק."],
 modIs:["Moderator: {m}","מנחה: {m}"],
@@ -258,7 +258,8 @@ function render(){
   $('lEn').setAttribute('aria-pressed',!L);$('lHe').setAttribute('aria-pressed',!!L);
   $('musB').innerHTML=musicOn?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   $('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
-  $('meBox').innerHTML=me?`${av(me,'sm')}<span>${esc(me.name)}</span> · <button class="lnk" id="notMe">${esc(t('notMe'))}</button>`:'';
+  const outB=`<button class="lnk" id="logoutB">${esc(t('logout'))}</button>`;
+  $('meBox').innerHTML=me?`${av(me,'sm')}<span>${esc(me.name)}</span> · <button class="lnk" id="notMe">${esc(t('notMe'))}</button> · ${outB}`:(ROSTER.length?outB:'');
   $('banner').innerHTML=flash?`<div class="banner">${esc(T[flash]?t(flash):flash)}</div>`:'';
   const st=$('stage'),hs=$('host'),bd=$('board');let h='',hh='';
   if(!ROSTER.length){
