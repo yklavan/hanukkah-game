@@ -353,7 +353,7 @@ async function unlock(raw,typed){
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
     ROSTER=JSON.parse(new TextDecoder().decode(plain));
     const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:'+code)));
-    ROOM=[...h.slice(0,4)].map(x=>String.fromCharCode(65+x%26)).join('');
+    ROOM=[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''); // 32 hex chars: unguessable without the code
     ls.set('wml-code',code);if(typed||!ls.get('wml-at'))ls.set('wml-at',String(Date.now()));ls.del('wml-out');if(flash==='out')flash='';me=byId(ls.get('wml-me')||'')||null;connect();loadSong();
   }catch(e){ROSTER=[];if(typed)gateErr='gateErr';else ls.del('wml-code')}
   unlocking=false;render();
