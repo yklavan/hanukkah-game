@@ -59,7 +59,19 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
 .lnk{border:0;background:none;color:var(--field);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:36px}
 :root[data-theme=dark] .lnk{color:#cbb0ff}
 .banner{background:#fff4e5;color:#6b3a00;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
-ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
+ol.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.lb li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--pick);font-weight:500}
+ol.lb li .md{font-size:24px;width:30px;text-align:center;flex:none}ol.lb li .pt{margin-inline-start:auto;font-weight:800;font-size:18px}
+ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.lb li.r2{background:#eceff5;color:#24113f}ol.lb li.r3{background:#f6d3b5;color:#3a1d00}
+#board.fest{background:linear-gradient(160deg,#fff8e1,var(--card) 45%);border:3px solid var(--gold);position:relative;overflow:hidden;text-align:center}
+#board.fest h2{font-size:20px}
+.champ{margin:6px 0 18px}.champ .crown{font-size:44px;line-height:1;display:block;animation:bob 1.6s ease-in-out infinite}
+.champ .av{width:120px;height:120px;font-size:48px;margin:4px auto 8px;box-shadow:0 0 0 5px var(--gold),0 0 30px 8px rgba(243,195,60,.6)}
+.champ b{display:block;font-size:30px;line-height:1.15}.champ span{color:var(--soft);font-weight:500}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.cf{position:fixed;top:-20px;z-index:40;pointer-events:none;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.champ .crown{animation:none}}
 @keyframes glow{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
 .fl{transform-box:fill-box;transform-origin:50% 100%;animation:glow .5s ease-out}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}.bar .t i{transition:none}}
@@ -178,7 +190,7 @@ votesIn:["{n} of {t} voted","{n} מתוך {t} הצביעו"],
 reveal:["Reveal now","לחשוף עכשיו"],next:["Next question","השאלה הבאה"],finish:["See final results","לתוצאות הסופיות"],
 more:["+30 seconds","עוד 30 שניות"],
 story:["Tell us the story!","ספרו לנו את הסיפור!"],tie:["It's a tie!","תיקו!"],noVotes:["No votes this round.","לא היו הצבעות בסבב הזה."],
-board:["Most picked so far","מי נבחר הכי הרבה עד עכשיו"],
+board:["Points: who voted with the majority","ניקוד: מי הצביע הכי הרבה כמו הרוב"],champ:["Champion","האלוף/ה"],champs:["Champions","האלופים"],pts:["points","נקודות"],
 endH:["That's the whole list. Happy Hanukkah!","סיימנו את כל השאלות. חג חנוכה שמח!"],
 again:["New game","משחק חדש"],
 hostH:["Moderator controls","כפתורי המנחה"],
@@ -330,7 +342,15 @@ function render(){
   st.innerHTML=h;hs.innerHTML=hh;hs.hidden=!hh;
   const tl=Object.entries(S.tally||{}).filter(a=>a[1]>0&&byId(a[0])).sort((a,b)=>b[1]-a[1]);
   bd.hidden=!tl.length||S.phase==='lobby';
-  bd.innerHTML=`<h2>${esc(t('board'))}</h2><ol class="lb">${tl.map(([id,c])=>`<li>${av(byId(id),'sm')} <bdi>${esc(byId(id).name)}</bdi> · ${c}</li>`).join('')}</ol>`;
+  // Rank with ties sharing a place; medals for the top three places
+  let rk=0,prev=null;const rows=tl.map(([id,c],i)=>{if(c!==prev){rk=i+1;prev=c}return{id,c,rk}});
+  const md=r=>['🥇','🥈','🥉'][r-1]||String(r),fin=S.phase==='end';
+  const tops=rows.filter(r=>r.rk===1);
+  bd.className='card'+(fin?' fest':'');
+  bd.innerHTML=(fin&&tops.length?`<div class="champ"><span class="crown">👑</span>${tops.map(r=>av(byId(r.id))).join('')}<b>${tops.map(r=>esc(byId(r.id).name)).join(' & ')}</b><span>${esc(t(tops.length>1?'champs':'champ'))} · ${tops[0].c} ${esc(t('pts'))}</span></div>`:'')+
+    `<h2>${esc(t('board'))}</h2><ol class="lb">${rows.map(r=>`<li class="r${r.rk}"><span class="md">${md(r.rk)}</span>${av(byId(r.id),'sm')} <bdi>${esc(byId(r.id).name)}</bdi><span class="pt">${r.c}</span></li>`).join('')}</ol>`;
+  if(fin&&tops.length&&!confettiDone){confettiDone=true;confetti()}
+  if(!fin)confettiDone=false;
   syncMusic();
 }
 
@@ -338,8 +358,15 @@ function ser(st){return{phase:st.phase,order:st.order,i:st.i,round:st.round,shuf
 async function save(next){const prev=S;S=Object.assign({},S,next);render();try{await roomRef.child('state').set(ser(S))}catch(e){S=prev;flash=String(e.message||e);render()}}
 function shuffled(n,sh){const a=[...Array(n).keys()];if(sh)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function winnersOf(vs){const out=[];for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)for(const id in m)if(m[id]===top)out.push(id)}return out}
-let revealing=false;
-async function doReveal(){if(revealing||S.phase!=='vote')return;revealing=true;const tl=Object.assign({},S.tally);winnersOf(roundVotes()).forEach(id=>tl[id]=(tl[id]||0)+1);await save({phase:'reveal',tally:tl});revealing=false}
+let revealing=false,confettiDone=false;
+// Festive confetti for the final leaderboard: gold, flame and purple pieces plus a few dreidels and doughnuts
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const bits=['✨','⭐','🎉','🪙','🍩','✡️','🟡','🟣','🟠'];
+  for(let i=0;i<36;i++){const e=document.createElement('span');e.className='cf';e.textContent=bits[i%bits.length];
+    e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2.5+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*2.5+'s';e.style.fontSize=(12+Math.random()*10)+'px';e.style.opacity=.85;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),7000)}}
+async function doReveal(){if(revealing||S.phase!=='vote')return;revealing=true;const tl=Object.assign({},S.tally);// Score: a point to every voter who picked the person with the most votes (for each role; ties all count)
+  const vs=roundVotes();for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)vs.forEach(v=>{if(v[k]!=null&&m[v[k]]===top)tl[v.id]=(tl[v.id]||0)+1})}await save({phase:'reveal',tally:tl});revealing=false}
 const newVote=(extra)=>({phase:'vote',endsAt:now()+VOTE_SECONDS*1000,...extra});
 
 document.addEventListener('click',async e=>{
