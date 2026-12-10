@@ -65,7 +65,8 @@ ol.lb li .md{font-size:24px;width:30px;text-align:center;flex:none}ol.lb li .pt{
 ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.lb li.r2{background:#eceff5;color:#24113f}ol.lb li.r3{background:#f6d3b5;color:#3a1d00}
 #board.fest{background:linear-gradient(160deg,#fff8e1,var(--card) 45%);border:3px solid var(--gold);position:relative;overflow:hidden;text-align:center}
 #board.fest h2{font-size:20px}
-.tv{margin-top:18px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#fff4d6,var(--pick));border:2px dashed var(--gold);color:var(--ink)}
+#stage{overflow-anchor:none}
+.tv{scroll-margin-top:76px;margin-top:18px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#fff4d6,var(--pick));border:2px dashed var(--gold);color:var(--ink)}
 .tv h3{margin:0 0 6px;font-size:16px;color:var(--soft)}.tv .tq{font-weight:700;font-size:19px;margin:0 0 10px}
 .tvo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tvo .btn{min-height:48px;font-size:16px;white-space:normal}
 .tvb{margin-top:20px;text-align:start}.tvb h2{font-size:20px}
@@ -349,6 +350,8 @@ function render(){
     }
   }
   st.innerHTML=h;hs.innerHTML=hh;hs.hidden=!hh;
+  // Bring a new trivia question into view right away (once per question)
+  const tvc=st.querySelector('.tv .tvo');if(tvc&&tvSeen!==S.game+':'+S.i){tvSeen=S.game+':'+S.i;requestAnimationFrame(()=>tvc.closest('.tv').scrollIntoView({block:'start'}))}
   const tl=Object.entries(S.tally||{}).filter(a=>a[1]>0&&byId(a[0])).sort((a,b)=>b[1]-a[1]);
   bd.hidden=!tl.length||S.phase==='lobby';
   // Rank with ties sharing a place; medals for the top three places
@@ -367,7 +370,7 @@ function ser(st){return{game:st.game||0,phase:st.phase,order:st.order,i:st.i,rou
 async function save(next){const prev=S;S=Object.assign({},S,next);render();try{await roomRef.child('state').set(ser(S))}catch(e){S=prev;flash=String(e.message||e);render()}}
 function shuffled(n,sh){const a=[...Array(n).keys()];if(sh)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function winnersOf(vs){const out=[];for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)for(const id in m)if(m[id]===top)out.push(id)}return out}
-let revealing=false,confettiDone=false;
+let revealing=false,confettiDone=false,tvSeen='';
 // ---- Hanukkah trivia side game ----
 // Each player gets a different trivia question per round (offset by roster position), never repeating within a game.
 // Answers ride along in the player's vote record (votes/pN/tv) and are only scored on the end screen.
