@@ -244,19 +244,19 @@ async function loadSong(){
   try{
     const raw=new Uint8Array(await (await fetch('music.enc',{cache:'no-cache'})).arrayBuffer());
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},gameKey,raw.slice(12));
-    if(!actx)actx=newCtx();
-    songBuf=await new Promise((ok,no)=>actx.decodeAudioData(plain,ok,no));
+    // Long track: play it through an <audio> element (streams decoding, low memory on phones)
+    songBuf=new Audio(URL.createObjectURL(new Blob([plain],{type:'audio/mpeg'})));songBuf.loop=true;songBuf.volume=.4;songBuf.preload='auto';
     if(mTimer){clearInterval(mTimer);mTimer=null}
     syncMusic();
   }catch(e){songBuf=null}
 }
-window.musicState=()=>({song:!!songBuf,playing:!!songSrc,synth:!!mTimer,ctx:actx&&actx.state});
+window.musicState=()=>({song:!!songBuf,playing:!!songBuf&&!songBuf.paused,synth:!!mTimer,ctx:actx&&actx.state});
 const gameOn=()=>['vote','reveal','end'].includes(S.phase);
 function syncMusic(){
   const want=musicOn&&actx&&actx.state==='running'&&me&&gameOn(); // whole game, every screen, until logout
   if(songBuf){
-    if(want&&!songSrc){songGain=actx.createGain();songGain.gain.value=.35;songSrc=actx.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;songSrc.connect(songGain).connect(actx.destination);songSrc.start()}
-    else if(!want&&songSrc){try{songSrc.stop()}catch(e){}songSrc=null}
+    if(want&&songBuf.paused)songBuf.play().catch(()=>{});
+    else if(!want&&!songBuf.paused)songBuf.pause();
     return;
   }
   if(want&&!mTimer){mStep=0;mTimer=setInterval(musicTick,330)}else if(!want&&mTimer){clearInterval(mTimer);mTimer=null}
