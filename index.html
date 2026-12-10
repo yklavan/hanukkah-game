@@ -16,7 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--field);color:#fff;padding:18px max(5vw,16px) 90px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:var(--field);color:#fff;padding:62px max(5vw,16px) 90px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:clamp(22px,5vw,34px);line-height:1.1;font-weight:800}
 header h1 small{display:block;font-size:.5em;font-weight:500;opacity:.85;margin-top:3px}
 .lang{display:flex;gap:4px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px}
@@ -76,6 +76,8 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 .timer .tb i{display:block;height:100%;background:var(--field);border-radius:99px}
 .timer.low .tb i{background:var(--flame)}.timer.low b{color:var(--flame)}
 .timer b{font:700 22px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.mus{position:fixed;top:10px;inset-inline-end:10px;z-index:50;display:flex;align-items:center;gap:6px;border:2px solid #fff;background:#3d1670;color:#fff;border-radius:999px;padding:6px 14px 6px 10px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.mus.off{background:#fff;color:#3d1670}
 .icon{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
 .hdr{display:flex;gap:8px;align-items:center}
 .me{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;margin:0 0 10px;min-height:28px}
@@ -87,10 +89,10 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 </head>
 <body>
+<button class="mus" id="musB" aria-label="Music"></button>
 <header>
   <h1 id="title">מסיבת חנוקלייבן תשפ"ז</h1>
   <div class="hdr">
-    <button class="icon" id="musB" aria-label="Music"></button>
     <div class="lang" role="group" aria-label="Language">
       <button id="lEn" aria-pressed="false">English</button>
       <button id="lHe" aria-pressed="true">עברית</button>
@@ -181,7 +183,7 @@ again:["New game","משחק חדש"],
 hostH:["Moderator controls","כפתורי המנחה"],
 skip:["Skip this question","דילוג על השאלה"],end:["End the game","סיום המשחק"],
 slow:["Can't reach the game yet. Check the internet connection.","עדיין אין חיבור למשחק. בדקו את החיבור לאינטרנט."],
-musOn:["Music on","מוזיקה פועלת"],musOff:["Music off","מוזיקה כבויה"],
+musOn:["Music on","מוזיקה פועלת"],musOff:["Music off","מוזיקה כבויה"],muteL:["Mute music","השתקת מוזיקה"],playL:["Turn music on","הפעלת מוזיקה"],
 someone:["Someone","מישהו"]};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let L=ls.get('wml-lang')==='en'?0:1;
@@ -283,7 +285,7 @@ function render(){
   $('title').innerHTML=`${esc(t('title'))}<small>${esc(T.title[1-L])}</small>`;document.title=T.title[1]+' | '+T.title[0];
   $('lEn').setAttribute('aria-pressed',!L);$('lHe').setAttribute('aria-pressed',!!L);
   $('musB').innerHTML=musicOn?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  $('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
+  $('musB').innerHTML+=`<span>${esc(t(musicOn?'muteL':'playL'))}</span>`;$('musB').className='mus'+(musicOn?'':' off');$('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
   const outB=`<button class="lnk" id="logoutB">${esc(t('logout'))}</button>`;
   $('meBox').innerHTML=me?`${av(me,'sm')}<span>${esc(me.name)}</span> · <button class="lnk" id="notMe">${esc(t('notMe'))}</button> · ${outB}`:(ROSTER.length?outB:'');
   $('banner').innerHTML=flash?`<div class="banner">${esc(T[flash]?t(flash):flash)}</div>`:'';
