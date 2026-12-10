@@ -25,7 +25,8 @@ header h1 small{display:block;font-size:.5em;font-weight:500;opacity:.85;margin-
 main{max-width:760px;margin:-80px auto 0;padding:0 16px 40px}
 .card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(50,15,80,.15);padding:clamp(18px,4vw,32px);margin-bottom:18px}
 .menorah{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 6px}
-.meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.qn{background:var(--field);color:#fff;font-weight:700;font-size:16px;padding:4px 12px;border-radius:999px}
+.meta{align-items:center;display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
 .q{font-size:clamp(22px,4.4vw,30px);line-height:1.2;font-weight:700;margin:10px 0 18px;text-wrap:balance}
 h2{font-size:20px;margin:0 0 10px}
 .role{font-weight:500;margin:14px 0 8px;color:var(--soft)}
@@ -110,7 +111,7 @@ ol.lb{margin:0;padding-inline-start:1.4em}ol.lb li{margin:4px 0}
 {
 // The family roster (names, photos, moderators) is encrypted with the game code in roster.enc.json.
 let ROSTER=[];
-const VOTE_SECONDS=60;
+const VOTE_SECONDS=30;
 const SESSION_MINUTES=30;   // auto logout this long after entering the code (waits for a running game to finish)
 const END_LOGOUT_SECONDS=120; // auto logout this long after the game ends
 let ROOM=null;
@@ -310,7 +311,7 @@ function render(){
     if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
   }else{
     const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
-    h=menorah(candles())+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span>${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
+    h=menorah(candles())+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span class="qn">${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
     if(S.phase==='vote'){
       h+=timerHtml();
       if(op&&(!mv||editing)){
