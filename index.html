@@ -115,7 +115,7 @@ let ROOM=null;
 // Firebase web config (public identifiers, not secrets).
 const FB_CONFIG={apiKey:"AIzaSyDtE6mepEa1PkHeAl1NYLJAoPBhWm5PQK0",authDomain:"hanukkah-game-30cac.firebaseapp.com",databaseURL:"https://hanukkah-game-30cac-default-rtdb.europe-west1.firebasedatabase.app",projectId:"hanukkah-game-30cac",appId:"1:798011474237:web:c16202c8d51726e5c28554"};
 
-const CATS=[["Mischief & Loyalty","שובבות ונאמנות"],["Everyday Chaos & Quirks","כאוס יומיומי ומוזרויות"],["Travel & Adventure","טיולים והרפתקאות"],["Hypotheticals & Superpowers","מה היה קורה אם, וכוחות על"]];
+const CATS=[["Mischief & Loyalty","שובבות ונאמנות"],["Everyday Chaos & Quirks","כאוס יומיומי ומוזרויות"],["Travel & Adventure","טיולים והרפתקאות"],["Hypotheticals & Superpowers","מה היה קורה אם, וכוחות על"],["Family Specials","מיוחדים למשפחה"]];
 const Q=[
 [0,"Who would you call first if you accidentally broke something expensive and needed to cover it up?","למי הייתם מתקשרים ראשון אם שברתם בטעות משהו יקר והייתם צריכים להסתיר את זה?"],
 [0,"Who is most likely to talk the family out of a speeding ticket?","מי הכי סביר שישכנע את השוטר לוותר למשפחה על דו״ח מהירות?"],
@@ -138,7 +138,25 @@ const Q=[
 [3,"Who would survive the longest in a horror movie, and who would investigate the strange noise in the basement?","מי היה שורד הכי הרבה זמן בסרט אימה, ומי היה יורד לבדוק את הרעש המוזר במרתף?",[["Survives the longest","שורד הכי הרבה זמן"],["Checks the basement","יורד לבדוק במרתף"]]],
 [3,"If everyone swapped bodies for a day, who would get caught pretending to be someone else first?","אם כולם היו מתחלפים בגופים ליום אחד, מי היה נתפס ראשון כשהוא מעמיד פנים שהוא מישהו אחר?"],
 [3,"Who would spend a million dollars the fastest, and what would they buy first?","מי היה מבזבז מיליון דולר הכי מהר, ומה היה קונה קודם?"],
-[3,"Who is most likely to befriend an alien if a spaceship landed in the backyard?","מי הכי סביר שיתיידד עם חייזר אם חללית הייתה נוחתת בחצר?"]];
+[3,"Who is most likely to befriend an alien if a spaceship landed in the backyard?","מי הכי סביר שיתיידד עם חייזר אם חללית הייתה נוחתת בחצר?"],
+[4,"Who is the scariest one at home?","מי הכי מפחיד בבית?"],
+[4,"Who has the best stickers?","למי יש את הסטיקרים הכי טובים?"],
+[4,"Who has the best English?","למי יש את האנגלית הכי טובה?"],
+[4,"Who has the worst, most cringey English?","למי האנגלית הכי גרועה וזנותית?"],
+[4,"Who is most likely to become a vegetarian?","מי הכי סביר שיהיה צמחוני?"],
+[4,"Who will have a son named Ephraim?","למי יהיה בן בשם אפרים?"],
+[4,"Who will be the richest?","מי יהיה הכי עשיר?"],
+[4,"Who drives the best?","מי נוהג הכי טוב?"],
+[4,"Who never misses Mincha?","מי לא מפספס מנחה אף פעם?"],
+[4,"Who talks the most nonsense with a straight face?","מי מחרטט הכי הרבה באף?"],
+[4,"Who has the most chins?","למי יש הכי הרבה סנטרים?"],
+[4,"Who is the biggest faker?","מי הכי זייפן?"],
+[4,"Who is the most educated?","מי הכי משכיל?"],
+[4,"Who will have ten kids?","למי יהיה עשרה ילדים?"],
+[4,"Who could live on nothing but oatmeal for a year?","מי יכול לחיות רק על אוטמיל במשך שנה?"],
+[4,"Who makes the best chicken soup?","למי יש את המרק עוף הכי טעים?"],
+[4,"Who brings the parents the most nachas?","מי מביא הכי הרבה נחת להורים?"],
+[4,"Who has the most nicknames?","למי יש הכי הרבה כינויים?"]];
 const T={
 title:["Klavan Chanuka Game Night","מסיבת חנוקלייבן תשפ\"ז"],
 loading:["Loading the game…","טוען את המשחק…"],
