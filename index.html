@@ -65,6 +65,10 @@ ol.lb li .md{font-size:24px;width:30px;text-align:center;flex:none}ol.lb li .pt{
 ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.lb li.r2{background:#eceff5;color:#24113f}ol.lb li.r3{background:#f6d3b5;color:#3a1d00}
 #board.fest{background:linear-gradient(160deg,#fff8e1,var(--card) 45%);border:3px solid var(--gold);position:relative;overflow:hidden;text-align:center}
 #board.fest h2{font-size:20px}
+.tv{margin-top:18px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#fff4d6,var(--pick));border:2px dashed var(--gold);color:var(--ink)}
+.tv h3{margin:0 0 6px;font-size:16px;color:var(--soft)}.tv .tq{font-weight:700;font-size:19px;margin:0 0 10px}
+.tvo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tvo .btn{min-height:48px;font-size:16px;white-space:normal}
+.tvb{margin-top:20px;text-align:start}.tvb h2{font-size:20px}
 .champ{margin:6px 0 18px}.champ .crown{font-size:44px;line-height:1;display:block;animation:bob 1.6s ease-in-out infinite}
 .champ .av{width:120px;height:120px;font-size:48px;margin:4px auto 8px;box-shadow:0 0 0 5px var(--gold),0 0 30px 8px rgba(243,195,60,.6)}
 .champ b{display:block;font-size:30px;line-height:1.15}.champ span{color:var(--soft);font-weight:500}
@@ -123,7 +127,7 @@ ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.l
 {
 // The family roster (names, photos, moderators) is encrypted with the game code in roster.enc.json.
 let ROSTER=[];
-const VOTE_SECONDS=30;
+const VOTE_SECONDS=45;
 const SESSION_MINUTES=30;   // auto logout this long after entering the code (waits for a running game to finish)
 const END_LOGOUT_SECONDS=120; // auto logout this long after the game ends
 let ROOM=null;
@@ -173,6 +177,7 @@ const Q=[
 [4,"Who brings the parents the most nachas?","מי מביא הכי הרבה נחת להורים?"],
 [4,"Who has the most nicknames?","למי יש הכי הרבה כינויים?"],
 [4,"Who is most likely to be a politician?","מי הכי סביר שיהיה פוליטיקאי?"]];
+const TV=[["כמה לילות נמשכת חנוכה?","How many nights does Hanukkah last?",[["8","8"],["7","7"],["10","10"],["6","6"]]],["באיזה חודש עברי מתחילה חנוכה?","In which Hebrew month does Hanukkah begin?",[["כסלו","Kislev"],["טבת","Tevet"],["חשוון","Cheshvan"],["שבט","Shevat"]]],["באיזה תאריך מתחילה חנוכה?","On what date does Hanukkah begin?",[["כ״ה בכסלו","25 Kislev"],["ט״ו בכסלו","15 Kislev"],["א׳ בטבת","1 Tevet"],["כ״ה בטבת","25 Tevet"]]],["איך נקרא הנר שבעזרתו מדליקים את שאר הנרות?","What is the helper candle used to light the others called?",[["השמש","The shamash"],["השומר","The shomer"],["הנר הראשי","The head candle"],["המאיר","The me'ir"]]],["כמה נרות מדליקים בסך הכול בכל החג, כולל השמש?","How many candles are lit over the whole holiday, including the shamash?",[["44","44"],["36","36"],["40","40"],["52","52"]]],["מי עמד בראש מרד החשמונאים בקרבות?","Who led the Maccabees in battle?",[["יהודה המכבי","Judah the Maccabee"],["שמשון","Samson"],["גדעון","Gideon"],["דוד המלך","King David"]]],["מי היה אביו של יהודה המכבי?","Who was Judah the Maccabee's father?",[["מתתיהו","Mattathias"],["אהרן","Aaron"],["אלעזר","Elazar"],["יוחנן","Yochanan"]]],["איזה מלך יווני גזר גזירות על היהודים בסיפור חנוכה?","Which Greek king issued decrees against the Jews in the Hanukkah story?",[["אנטיוכוס","Antiochus"],["אלכסנדר מוקדון","Alexander the Great"],["נבוכדנאצר","Nebuchadnezzar"],["טיטוס","Titus"]]],["לכמה ימים הספיק פך השמן שנמצא, לפי הנס?","According to the miracle, how many days did the jar of oil last?",[["8","8"],["1","1"],["3","3"],["7","7"]]],["לכמה זמן היה אמור להספיק השמן שנמצא?","How long should the oil that was found have lasted?",[["יום אחד","One day"],["שבוע","A week"],["שלושה ימים","Three days"],["חודש","A month"]]],["אילו אותיות מופיעות על סביבון בארץ ישראל?","Which letters are on a dreidel in Israel?",[["נ ג ה פ","Nun Gimel Hey Pey"],["נ ג ה ש","Nun Gimel Hey Shin"],["א ב ג ד","Alef Bet Gimel Dalet"],["ח נ כ ה","Chet Nun Kaf Hey"]]],["מה פירוש האותיות נ ג ה פ על הסביבון?","What do the letters Nun Gimel Hey Pey on the dreidel stand for?",[["נס גדול היה פה","A great miracle happened here"],["נר גדול הדלקנו פה","We lit a big candle here"],["נס גדול היה פעם","A great miracle happened once"],["נלך גם הם פה","We'll go there too"]]],["איזו אות מופיעה על סביבון בחוץ לארץ במקום פ?","Which letter replaces Pey on dreidels outside Israel?",[["ש","Shin"],["ת","Tav"],["ק","Kuf"],["ל","Lamed"]]],["במשחק הסביבון, מה עושים כשנופלים על ג?","In the dreidel game, what happens when you land on Gimel?",[["לוקחים את כל הקופה","Take the whole pot"],["לוקחים חצי","Take half"],["שמים מטבע","Put in a coin"],["לא קורה כלום","Nothing happens"]]],["במשחק הסביבון, מה עושים כשנופלים על ה?","In the dreidel game, what happens when you land on Hey?",[["לוקחים חצי מהקופה","Take half the pot"],["לוקחים הכול","Take everything"],["מפסידים תור","Lose a turn"],["שמים שני מטבעות","Put in two coins"]]],["מה פירוש המילה חנוכה?","What does the word Hanukkah mean?",[["חנוכת המקדש (הקדשה)","Dedication (of the Temple)"],["אור","Light"],["ניצחון","Victory"],["שמן","Oil"]]],["איזה בית מקדש טוהר וחונך מחדש בסיפור חנוכה?","Which Temple was rededicated in the Hanukkah story?",[["בית המקדש השני","The Second Temple"],["בית המקדש הראשון","The First Temple"],["המשכן במדבר","The Tabernacle"],["בית הכנסת בעזה","The synagogue in Gaza"]]],["למה אוכלים בחנוכה מאכלים מטוגנים בשמן?","Why do we eat fried foods on Hanukkah?",[["לזכר נס פך השמן","To remember the miracle of the oil"],["כי חורף וקר","Because it is cold in winter"],["לזכר הלחם במדבר","To remember the bread in the desert"],["כי כך אכלו היוונים","Because the Greeks ate that way"]]],["מה השם העברי של ה״לאטקעס״?","What is the Hebrew name for latkes?",[["לביבות","Levivot"],["סופגניות","Sufganiyot"],["בורקס","Burekas"],["קציצות","Ktzitzot"]]],["איזה שיר שרים בדרך כלל אחרי הדלקת הנרות?","Which song is usually sung after lighting the candles?",[["מעוז צור","Maoz Tzur"],["התקווה","Hatikvah"],["ירושלים של זהב","Yerushalayim Shel Zahav"],["הבה נגילה","Hava Nagila"]]],["איזו תוספת אומרים בתפילה ובברכת המזון בחנוכה?","What addition is said in prayer and Grace After Meals on Hanukkah?",[["על הניסים","Al HaNisim"],["יעלה ויבוא","Ya'aleh VeYavo"],["רצה והחליצנו","Retzei"],["עננו","Aneinu"]]],["איזו תפילת שבח אומרים בכל בוקר של חנוכה?","Which prayer of praise is said every morning of Hanukkah?",[["הלל","Hallel"],["סליחות","Selichot"],["כל נדרי","Kol Nidrei"],["תשליך","Tashlich"]]],["איפה מסופר סיפור מלחמת החשמונאים?","Where is the story of the Maccabees' war told?",[["בספרי המקבים","In the Books of Maccabees"],["במגילת אסתר","In the Book of Esther"],["בתורה","In the Torah"],["בספר תהילים","In Psalms"]]],["כמה קנים היו למנורה בבית המקדש?","How many branches did the Temple menorah have?",[["7","7"],["8","8"],["9","9"],["6","6"]]],["כמה מקומות לנרות יש בחנוכייה, כולל השמש?","How many candle spots does a hanukkiah have, including the shamash?",[["9","9"],["8","8"],["7","7"],["10","10"]]],["מה שם המשפחה של המכבים?","What was the Maccabees' family name?",[["החשמונאים","The Hasmoneans"],["בית דוד","The House of David"],["הלויים","The Levites"],["בני קורח","The sons of Korah"]]],["באיזה מקום החל מרד החשמונאים?","Where did the Maccabean revolt begin?",[["מודיעין","Modi'in"],["ירושלים","Jerusalem"],["חברון","Hebron"],["יריחו","Jericho"]]],["איך נקרא היום השמיני של חנוכה?","What is the eighth day of Hanukkah called?",[["זאת חנוכה","Zot Hanukkah"],["יום הנר","Candle Day"],["חנוכה רבה","Hanukkah Rabbah"],["מוצאי חנוכה","Motzei Hanukkah"]]],["איזה שם נוסף יש לחנוכה?","What is another name for Hanukkah?",[["חג האורים","The Festival of Lights"],["חג האסיף","The Festival of Ingathering"],["חג הביכורים","The Festival of First Fruits"],["חג המצות","The Festival of Matzot"]]],["איזו גיבורה קשורה לחנוכה ולמנהג לאכול מאכלי חלב?","Which heroine is linked to Hanukkah and the custom of eating dairy?",[["יהודית","Judith"],["אסתר","Esther"],["דבורה","Deborah"],["רות","Ruth"]]],["איזה אח של יהודה המכבי נהרג כשתקף פיל מלחמה?","Which of Judah's brothers died attacking a war elephant?",[["אלעזר","Elazar"],["יונתן","Jonathan"],["שמעון","Simon"],["יוחנן","Yochanan"]]],["לפחות כמה זמן צריכים הנרות לדלוק אחרי צאת הכוכבים?","At least how long must the candles burn after nightfall?",[["חצי שעה","Half an hour"],["חמש דקות","Five minutes"],["שעתיים","Two hours"],["כל הלילה","All night"]]],["איזה שמן נחשב הכי מהודר להדלקה?","Which oil is considered best for lighting?",[["שמן זית","Olive oil"],["שמן קנולה","Canola oil"],["שמן קוקוס","Coconut oil"],["שמן חמניות","Sunflower oil"]]],["ביום שישי בחנוכה, מה מדליקים קודם?","On Friday during Hanukkah, which do you light first?",[["נרות חנוכה","Hanukkah candles"],["נרות שבת","Shabbat candles"],["לא משנה","It doesn't matter"],["מדליקים רק נרות שבת","Only Shabbat candles"]]],["באיזה חודש לועזי חנוכה יכולה להסתיים לפעמים?","In which Gregorian month can Hanukkah sometimes end?",[["ינואר","January"],["פברואר","February"],["אוקטובר","October"],["מרץ","March"]]],["איזה ראש חודש חל תמיד בתוך חנוכה?","Which new month always begins during Hanukkah?",[["טבת","Tevet"],["כסלו","Kislev"],["שבט","Shevat"],["אדר","Adar"]]],["של מי היה החותם על פך השמן שנמצא?","Whose seal was on the jar of oil that was found?",[["הכהן הגדול","The High Priest"],["המלך","The king"],["הנביא","The prophet"],["יהודה המכבי","Judah the Maccabee"]]],["מותר להשתמש באור נרות חנוכה כדי לקרוא?","May you use the Hanukkah candles' light to read?",[["לא, רק להסתכל בהם","No, only to look at them"],["כן, תמיד","Yes, always"],["רק בשבת","Only on Shabbat"],["רק בלילה הראשון","Only on the first night"]]],["השלימו: ״סביבון סוב סוב סוב, חנוכה הוא ___״","Complete: \"Sevivon sov sov sov, Hanukkah hu ___\"",[["חג טוב","chag tov (a good holiday)"],["חג שמח","chag sameach"],["חג אורים","chag orim"],["חג גדול","chag gadol"]]],["השלימו: ״באנו חושך ___״","Complete: \"Banu choshech ___\"",[["לגרש","legaresh (to drive away)"],["להאיר","leha'ir"],["לנצח","lenatze'ach"],["לשמור","lishmor"]]],["כמה ברכות מברכים בלילה הראשון של חנוכה?","How many blessings are said on the first night of Hanukkah?",[["3","3"],["2","2"],["1","1"],["4","4"]]],["איזו ברכה אומרים רק בלילה הראשון?","Which blessing is said only on the first night?",[["שהחיינו","Shehecheyanu"],["שעשה ניסים","She'asa Nisim"],["להדליק נר","Lehadlik Ner"],["בורא פרי הגפן","Borei Pri HaGafen"]]],["לאיזה כיוון מוסיפים נרות בחנוכייה מדי ערב?","In which direction are candles added to the hanukkiah each night?",[["מימין לשמאל","Right to left"],["משמאל לימין","Left to right"],["מהאמצע החוצה","From the middle out"],["לא משנה","It doesn't matter"]]],["איזה נר מדליקים ראשון בכל ערב?","Which candle is lit first each night?",[["הנר החדש של אותו ערב","The new candle added that night"],["הנר הימני ביותר","The rightmost candle"],["הנר הגבוה ביותר","The tallest candle"],["לא משנה","It doesn't matter"]]],["איפה נהוג להעמיד את החנוכייה?","Where is the hanukkiah traditionally placed?",[["בפתח או בחלון שפונה לרחוב","At the door or a window facing the street"],["בחדר השינה","In the bedroom"],["במטבח ליד הכיריים","In the kitchen by the stove"],["במרתף","In the basement"]]],["איך נקרא הכסף שנותנים לילדים בחנוכה?","What is the money given to children on Hanukkah called?",[["דמי חנוכה","Hanukkah gelt"],["דמי כיס","Pocket money"],["מעות חיטים","Ma'ot Chitim"],["מחצית השקל","Machatzit HaShekel"]]],["מה השם העברי של ״דריידל״?","What is the Hebrew name for a dreidel?",[["סביבון","Sevivon"],["גלגל","Galgal"],["סחרחרה","Secharchera"],["קובייה","Kubiya"]]],["איזה חפץ בבית המקדש הודלק מחדש בנס חנוכה?","Which Temple object was relit in the Hanukkah miracle?",[["המנורה","The menorah"],["מזבח הקטורת","The incense altar"],["ארון הברית","The Ark of the Covenant"],["השולחן","The table"]]]];
 const T={
 title:["Klavan Chanuka Game Night","מסיבת חנוקלייבן תשפ\"ז"],
 loading:["Loading the game…","טוען את המשחק…"],
@@ -191,7 +196,7 @@ votesIn:["{n} of {t} voted","{n} מתוך {t} הצביעו"],
 reveal:["Reveal now","לחשוף עכשיו"],next:["Next question","השאלה הבאה"],finish:["See final results","לתוצאות הסופיות"],
 more:["+30 seconds","עוד 30 שניות"],
 story:["Tell us the story!","ספרו לנו את הסיפור!"],tie:["It's a tie!","תיקו!"],noVotes:["No votes this round.","לא היו הצבעות בסבב הזה."],
-board:["Points: who voted with the majority","ניקוד: מי הצביע הכי הרבה כמו הרוב"],champ:["Champion","האלוף/ה"],champs:["Champions","האלופים"],pts:["points","נקודות"],
+board:["Points: who voted with the majority","ניקוד: מי הצביע הכי הרבה כמו הרוב"],champ:["Champion","האלוף/ה"],tvH:["Meanwhile, a Hanukkah question","בינתיים, שאלת חנוכה"],tvDone:["Answer saved. Results at the end of the game!","התשובה נשמרה. התוצאות בסוף המשחק!"],tvBoard:["Hanukkah trivia","טריוויה של חנוכה"],tvOf:["{n} of {t} correct","{n} מתוך {t} נכונות"],champs:["Champions","האלופים"],pts:["points","נקודות"],
 endH:["That's the whole list. Happy Hanukkah!","סיימנו את כל השאלות. חג חנוכה שמח!"],
 again:["New game","משחק חדש"],
 hostH:["Moderator controls","כפתורי המנחה"],
@@ -321,6 +326,8 @@ function render(){
     if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><label class="ck"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> ${esc(t('shuffle'))}</label><div class="row"><button class="btn hot" id="startB">${esc(t('start'))}</button></div>`;
   }else if(S.phase==='end'){
     h=`${menorah(candles())}<p class="q">${esc(t('endH'))}</p>${endTimer?`<p class="note">${esc(t('endOut'))}</p>`:''}`;
+    const ts=tvScores();if(ts.length){let rk=0,pv=null;const rows=ts.map((r,i)=>{if(r.n!==pv){rk=i+1;pv=r.n}return{...r,rk}});
+      h+=`<div class="tvb"><h2>🕎 ${esc(t('tvBoard'))}</h2><ol class="lb">${rows.map(r=>`<li class="r${r.rk}"><span class="md">${['🥇','🥈','🥉'][r.rk-1]||r.rk}</span>${av(byId(r.id),'sm')} <bdi>${esc(byId(r.id).name)}</bdi><span class="pt">${esc(t('tvOf',{n:r.n,t:r.tot}))}</span></li>`).join('')}</ol></div>`}
     if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
   }else{
     const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
@@ -330,13 +337,14 @@ function render(){
       if(op&&(!mv||editing)){
         if(qq[3])h+=`<p class="role">${esc(qq[3][0][L])}</p>${nameBtns('a')}<p class="role">${esc(qq[3][1][L])}</p>${nameBtns('b')}`;else h+=nameBtns('a');
         h+=`<div class="row"><button class="btn" id="voteB" ${pick.a&&(!qq[3]||pick.b)&&!busy?'':'disabled'}>${esc(t('vote'))}</button></div>`;
-      }else if(op)h+=`<p>${esc(t('yourVote'))}</p><div class="row"><button class="btn alt" id="chgB">${esc(t('change'))}</button></div>`;
+      }else if(op)h+=`<p>${esc(t('yourVote'))}</p><div class="row"><button class="btn alt" id="chgB">${esc(t('change'))}</button></div>`+tvHtml();
       else h+=`<p><b>${esc(t('timeUp'))}</b></p>`;
       h+=`<p class="note">${esc(t('votesIn',{n,t:Math.max(n,here.length)}))}</p><div class="voted">${rv.map(v=>`<span class="chip">${av(byId(v.id),'sm')}${esc(byId(v.id).name)}</span>`).join('')}</div>`;
       if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="revB">${esc(t('reveal'))}</button><button class="btn alt" id="moreB">${esc(t('more'))}</button><button class="btn alt" id="skipB">${esc(t('skip'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
     }else{
       h+=qq[3]?bars('a',rv,qq[3][0][L])+bars('b',rv,qq[3][1][L]):bars('a',rv);
       if(n)h+=`<p class="note">${esc(t('story'))}</p>`;
+      h+=tvHtml();
       if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="nextB">${esc(t(S.i+1<S.order.length?'next':'finish'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
     }
   }
@@ -355,11 +363,23 @@ function render(){
   syncMusic();
 }
 
-function ser(st){return{phase:st.phase,order:st.order,i:st.i,round:st.round,shuffle:st.shuffle,endsAt:st.endsAt||0,tally:st.tally||{}}}
+function ser(st){return{game:st.game||0,phase:st.phase,order:st.order,i:st.i,round:st.round,shuffle:st.shuffle,endsAt:st.endsAt||0,tally:st.tally||{}}}
 async function save(next){const prev=S;S=Object.assign({},S,next);render();try{await roomRef.child('state').set(ser(S))}catch(e){S=prev;flash=String(e.message||e);render()}}
 function shuffled(n,sh){const a=[...Array(n).keys()];if(sh)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function winnersOf(vs){const out=[];for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)for(const id in m)if(m[id]===top)out.push(id)}return out}
 let revealing=false,confettiDone=false;
+// ---- Hanukkah trivia side game ----
+// Each player gets a different trivia question per round (offset by roster position), never repeating within a game.
+// Answers ride along in the player's vote record (votes/pN/tv) and are only scored on the end screen.
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function tvPerm(){const r=rng(S.game||1),a=[...TV.keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tvFor(pid,i){const k=Math.max(0,ROSTER.findIndex(p=>p.id===pid));return tvPerm()[(i+k*3)%TV.length]}
+function tvOpts(pid,ti){const r=rng((S.game||1)^(ti*7919)^(+pid.slice(1)*104729)),a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tvOf(pid){const v=votes[pid];const tv=v&&v.tv;return tv&&+tv.g===S.game&&tv.a&&typeof tv.a==='object'?tv.a:{}}
+function tvHtml(){if(!me||!mine())return '';const a=tvOf(me.id),key='q'+S.i;if(key in a)return `<div class="tv"><p class="note">✔ ${esc(t('tvDone'))}</p></div>`;
+  const ti=tvFor(me.id,S.i),x=TV[ti];
+  return `<div class="tv"><h3>🕎 ${esc(t('tvH'))}</h3><p class="tq">${esc(x[L?0:1])}</p><div class="tvo">${tvOpts(me.id,ti).map(o=>`<button class="btn alt" data-tv="${o}">${esc(x[2][o][L?0:1])}</button>`).join('')}</div></div>`}
+function tvScores(){return ROSTER.map(p=>{const a=tvOf(p.id);let n=0,tot=0;for(const k in a){const i=+k.slice(1);if(!(i>=0))continue;tot++;if(+a[k]===0&&TV[tvFor(p.id,i)])n++}return{id:p.id,n,tot}}).filter(r=>r.tot>0).sort((x,y)=>y.n-x.n||x.tot-y.tot)}
 // Festive confetti for the final leaderboard: gold, flame and purple pieces plus a few dreidels and doughnuts
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const bits=['✨','⭐','🎉','🪙','🍩','✡️','🟡','🟣','🟠'];
@@ -380,10 +400,12 @@ document.addEventListener('click',async e=>{
   if(el.id==='notMe'){if(roomRef&&me)roomRef.child('online/'+me.id).remove();me=null;ls.del('wml-me');render();return}
   if(el.classList.contains('nm')){pick[el.dataset.k]=el.dataset.id;render();return}
   if(el.id==='chgB'){editing=true;const m=mine();pick={a:m.a,b:m.b};render();return}
-  if(el.id==='voteB'){if(!open())return;busy=true;render();const v={round:S.round,a:pick.a};if(pick.b)v.b=pick.b;
+  if(el.dataset.tv!=null&&me&&mine()){const a=Object.assign({},tvOf(me.id)),key='q'+S.i;if(key in a)return;a[key]=+el.dataset.tv;
+    try{await roomRef.child('votes/'+me.id+'/tv').set({g:S.game,a})}catch(err){flash=String(err.message||err)}render();return}
+  if(el.id==='voteB'){if(!open())return;busy=true;render();const v={round:S.round,a:pick.a};if(pick.b)v.b=pick.b;const ta=tvOf(me.id);if(Object.keys(ta).length)v.tv={g:S.game,a:ta};
     try{await roomRef.child('votes/'+me.id).set(v);editing=false}catch(err){flash=String(err.message||err)}busy=false;render();return}
   if(!isMod())return;
-  if(el.id==='startB'){pick={a:null,b:null};await save(newVote({order:shuffled(Q.length,S.shuffle),i:0,round:(S.round||0)+1,tally:{}}));return}
+  if(el.id==='startB'){pick={a:null,b:null};await save(newVote({game:Date.now(),order:shuffled(Q.length,S.shuffle),i:0,round:(S.round||0)+1,tally:{}}));return}
   if(el.id==='revB'){await doReveal();return}
   if(el.id==='moreB'){await save({endsAt:Math.max(now(),S.endsAt)+30000});return}
   if(el.id==='nextB'||el.id==='skipB'){if(S.i+1<S.order.length)await save(newVote({i:S.i+1,round:S.round+1}));else await save({phase:'end'});return}
@@ -438,7 +460,7 @@ function connect(){
   roomRef.child('state').on('value',s=>{
     clearTimeout(timer);if(flash==='slow')flash='';loaded=true;
     const d=s.val()||{},r=S.round;
-    S={phase:['lobby','vote','reveal','end'].includes(d.phase)?d.phase:'lobby',order:(Array.isArray(d.order)?d.order:Object.values(d.order||{})).map(Number).filter(n=>Q[n]),i:+d.i||0,round:+d.round||0,shuffle:d.shuffle!==false,endsAt:+d.endsAt||0,tally:d.tally&&typeof d.tally==='object'?d.tally:{}};
+    S={game:+d.game||0,phase:['lobby','vote','reveal','end'].includes(d.phase)?d.phase:'lobby',order:(Array.isArray(d.order)?d.order:Object.values(d.order||{})).map(Number).filter(n=>Q[n]),i:+d.i||0,round:+d.round||0,shuffle:d.shuffle!==false,endsAt:+d.endsAt||0,tally:d.tally&&typeof d.tally==='object'?d.tally:{}};
     if(!S.order.length)S.order=shuffled(Q.length,false);
     if(S.i>=S.order.length)S.i=0;
     if(S.round!==r){pick={a:null,b:null};editing=false}
