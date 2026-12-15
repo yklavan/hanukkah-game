@@ -130,7 +130,7 @@ ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.l
 let ROSTER=[];
 const VOTE_SECONDS=45;
 const SESSION_MINUTES=30;   // auto logout this long after entering the code (waits for a running game to finish)
-const END_LOGOUT_SECONDS=120; // auto logout this long after the game ends
+const END_LOGOUT_SECONDS=600; // auto logout 10 minutes after the game ends, so everyone can read the leaderboards
 let ROOM=null;
 // Firebase web config (public identifiers, not secrets).
 const FB_CONFIG={apiKey:"AIzaSyDtE6mepEa1PkHeAl1NYLJAoPBhWm5PQK0",authDomain:"hanukkah-game-30cac.firebaseapp.com",databaseURL:"https://hanukkah-game-30cac-default-rtdb.europe-west1.firebasedatabase.app",projectId:"hanukkah-game-30cac",appId:"1:798011474237:web:c16202c8d51726e5c28554"};
@@ -182,7 +182,7 @@ const TV=[["כמה לילות נמשכת חנוכה?","How many nights does Hanu
 const T={
 title:["Klavan Chanuka Game Night","מסיבת חנוקלייבן תשפ\"ז"],
 loading:["Loading the game…","טוען את המשחק…"],
-gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 2 minutes.","בעוד 2 דקות כולם יוצאו מהמשחק."],
+gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 10 minutes.","בעוד 10 דקות כולם יוצאו מהמשחק."],
 whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
 notMe:["Not you?","לא את/ה?"],logout:["Log out","יציאה"],
 online:["Here now","מחוברים עכשיו"],
@@ -453,7 +453,8 @@ function logout(){
 }
 // Session limit: logged in longer than SESSION_MINUTES and no game round is running.
 function sessionExpired(){const at=+ls.get('wml-at')||0;return at&&Date.now()-at>SESSION_MINUTES*60000}
-setInterval(()=>{if(ROSTER.length&&sessionExpired()&&!(S.phase==='vote'||S.phase==='reveal'))logout()},5000);
+// While a game is running or showing its results, keep the session fresh; the 30 minutes only count idle time in the lobby
+setInterval(()=>{if(!ROSTER.length)return;if(['vote','reveal','end'].includes(S.phase)){ls.set('wml-at',String(Date.now()));return}if(sessionExpired())logout()},5000);
 function connect(){
   if(connected||!rdb||!me||!ROOM)return;connected=true;
   roomRef=rdb.ref('rooms/'+ROOM);
@@ -467,7 +468,7 @@ function connect(){
     if(!S.order.length)S.order=shuffled(Q.length,false);
     if(S.i>=S.order.length)S.i=0;
     if(S.round!==r){pick={a:null,b:null};editing=false}
-    if(S.phase==='end'&&prevPhase&&prevPhase!=='end'&&!endTimer)endTimer=setTimeout(logout,END_LOGOUT_SECONDS*1000);
+    if(S.phase==='end'&&!endTimer)endTimer=setTimeout(logout,END_LOGOUT_SECONDS*1000);
     if(S.phase!=='end'&&endTimer){clearTimeout(endTimer);endTimer=null}
     prevPhase=S.phase;
     render();
