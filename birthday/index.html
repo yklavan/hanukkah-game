@@ -289,10 +289,27 @@ function newCtx(){const c=new(window.AudioContext||window.webkitAudioContext)();
 function unlockAudio(){try{if(!actx)actx=newCtx();if(actx.state!=='running')actx.resume().then(syncMusic,()=>{})}catch(e){actx=null}}
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{unlockAudio();syncMusic()},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().then(syncMusic,()=>{})});
-window.musicState=()=>({synth:!!mTimer,ctx:actx&&actx.state});
+// The song (encrypted with the game code in music.enc) plays when it is ready; the synth loop is the fallback.
+let songBuf=null,songSrc=null,songGain=null,gameKey=null;
+async function loadSong(){
+  try{
+    const raw=new Uint8Array(await (await fetch('music.enc',{cache:'no-cache'})).arrayBuffer());
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},gameKey,raw.slice(12));
+    // Long track: play it through an <audio> element (streams decoding, low memory on phones)
+    songBuf=new Audio(URL.createObjectURL(new Blob([plain],{type:'audio/mpeg'})));songBuf.loop=true;songBuf.volume=.4;songBuf.preload='auto';
+    if(mTimer){clearInterval(mTimer);mTimer=null}
+    syncMusic();
+  }catch(e){songBuf=null}
+}
+window.musicState=()=>({song:!!songBuf,playing:!!songBuf&&!songBuf.paused,synth:!!mTimer,ctx:actx&&actx.state});
 const gameOn=()=>['vote','reveal','end'].includes(S.phase);
 function syncMusic(){
   const want=musicOn&&actx&&actx.state==='running'&&me&&gameOn(); // whole game, every screen, until logout
+  if(songBuf){
+    if(want&&songBuf.paused)songBuf.play().catch(()=>{});
+    else if(!want&&!songBuf.paused)songBuf.pause();
+    return;
+  }
   if(want&&!mTimer){mStep=0;mTimer=setInterval(musicTick,250)}else if(!want&&mTimer){clearInterval(mTimer);mTimer=null}
 }
 
@@ -442,12 +459,12 @@ async function unlock(raw,typed){
   try{
     const enc=await (await fetch('../roster.enc.json',{cache:'no-cache'})).json();
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);gameKey=key;
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
     ROSTER=JSON.parse(new TextDecoder().decode(plain));
     const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:birthday:'+code)));
     ROOM=[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''); // 32 hex chars: unguessable without the code, and separate from the Hanukkah game's room
-    ls.set('bday-code',code);if(typed||!ls.get('bday-at'))ls.set('bday-at',String(Date.now()));ls.del('bday-out');if(flash==='out')flash='';me=byId(ls.get('bday-me')||'')||null;connect();
+    ls.set('bday-code',code);if(typed||!ls.get('bday-at'))ls.set('bday-at',String(Date.now()));ls.del('bday-out');if(flash==='out')flash='';me=byId(ls.get('bday-me')||'')||null;connect();loadSong();
   }catch(e){ROSTER=[];if(typed)gateErr='gateErr';else ls.del('bday-code')}
   unlocking=false;render();
 }
