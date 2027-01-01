@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ימיולדת שבט | January Birthday Celebration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm family party game, playful but tidy.
+   IDEA: a birthday cake on the table, candles lit.
+   COLOUR and TYPE: teal field, white card, pink accent; Rubik (Latin + Hebrew).
+   LAYOUT: one column; cake, question, name buttons, results; host bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#148084,#07302f);--field:light-dark(#0b6265,#0e5557);--card:light-dark(#fff,#0f3f42);--ink:light-dark(#0c2f33,#eafafa);--soft:light-dark(#4b6b70,#a9cccf);--line:light-dark(#d3e8e8,#1f6063);--flame:#d92c69;--gold:#f3c33c;--pick:light-dark(#e2f5f4,#185358)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--field);color:#fff;padding:62px max(5vw,16px) 90px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(22px,5vw,34px);line-height:1.1;font-weight:800}
+header h1 small{display:block;font-size:.5em;font-weight:500;opacity:.85;margin-top:3px}
+.lang{display:flex;gap:4px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px}
+.lang button{border:0;background:none;color:#fff;font:500 15px Rubik,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.lang button[aria-pressed=true]{background:#fff;color:#0b6265}
+main{max-width:760px;margin:-80px auto 0;padding:0 16px 40px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(5,50,55,.18);padding:clamp(18px,4vw,32px);margin-bottom:18px}
+.cake{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 6px}
+.qn{background:var(--field);color:#fff;font-weight:700;font-size:16px;padding:4px 12px;border-radius:999px}
+.meta{align-items:center;display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.q{font-size:clamp(22px,4.4vw,30px);line-height:1.2;font-weight:700;margin:10px 0 18px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.role{font-weight:500;margin:14px 0 8px;color:var(--soft)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.nm{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:500 17px Rubik,sans-serif;cursor:pointer;padding:8px 10px}
+.nm[aria-pressed=true]{border-color:var(--field);background:var(--pick);box-shadow:inset 0 0 0 1px var(--field)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.btn{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font:700 17px Rubik,sans-serif;cursor:pointer;background:var(--field);color:#fff}
+.btn.alt{background:var(--pick);color:var(--ink)}
+.btn.hot{background:var(--flame)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.voted{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--pick);border-radius:999px;padding:4px 12px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0}
+.bar .t{height:30px;background:var(--pick);border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--field);border-radius:8px;transition:width .6s}
+.bar.win .t i{background:var(--flame)}
+.bar.win .n{font-weight:700}
+.bar .c{text-align:end;font-variant-numeric:tabular-nums}
+.winner{font-size:clamp(22px,4vw,28px);font-weight:800;margin:6px 0 4px}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.players span{display:inline-flex;align-items:center;gap:4px;background:var(--pick);border-radius:999px;padding:4px 6px 4px 14px;font-size:16px}
+.players button{border:0;background:none;color:var(--soft);font-size:20px;width:32px;height:32px;border-radius:50%;cursor:pointer}
+input[type=text]{font:16px Rubik,sans-serif;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);flex:1 1 180px}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.host{border:2px dashed rgba(255,255,255,.6);box-shadow:none;background:rgba(255,255,255,.08)}
+.host label{color:#fff}
+.host h2{font-size:16px;color:#fff;font-weight:500}
+.lnk{border:0;background:none;color:var(--field);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:36px}
+:root[data-theme=dark] .lnk{color:#9fe3e0}
+.banner{background:#fff4e5;color:#6b3a00;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+ol.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.lb li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--pick);font-weight:500}
+ol.lb li .md{font-size:24px;width:30px;text-align:center;flex:none}ol.lb li .pt{margin-inline-start:auto;font-weight:800;font-size:18px}
+ol.lb li.r1{background:linear-gradient(90deg,#ffe9a8,#f3c33c);color:#3a2600}ol.lb li.r2{background:#eceff5;color:#0c2f33}ol.lb li.r3{background:#f6d3b5;color:#3a1d00}
+#board.fest{background:linear-gradient(160deg,#fff8e1,var(--card) 45%);border:3px solid var(--gold);position:relative;overflow:hidden;text-align:center}
+#board.fest h2{font-size:20px}
+#stage{overflow-anchor:none}
+.tv{scroll-margin-top:76px;margin-top:18px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#fff4d6,var(--pick));border:2px dashed var(--gold);color:var(--ink)}
+.tv h3{margin:0 0 6px;font-size:16px;color:var(--soft)}.tv .tq{font-weight:700;font-size:19px;margin:0 0 10px}
+.tvo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tvo .btn{min-height:48px;font-size:16px;white-space:normal}
+.tvb{margin-top:20px;text-align:start}.tvb h2{font-size:20px}
+.champ{margin:6px 0 18px}.champ .crown{font-size:44px;line-height:1;display:block;animation:bob 1.6s ease-in-out infinite}
+.champ .av{width:120px;height:120px;font-size:48px;margin:4px auto 8px;box-shadow:0 0 0 5px var(--gold),0 0 30px 8px rgba(243,195,60,.6)}
+.champ b{display:block;font-size:30px;line-height:1.15}.champ span{color:var(--soft);font-weight:500}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.cf{position:fixed;top:-20px;z-index:40;pointer-events:none;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.champ .crown{animation:none}}
+@keyframes glow{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:glow .5s ease-out}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}.bar .t i{transition:none}}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:12px}
+.who button,.nm{display:flex;flex-direction:column;align-items:center;gap:6px}
+.who button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 6px;font:500 16px Rubik,sans-serif;cursor:pointer;min-height:44px}
+.who button:hover{border-color:var(--field)}
+.av{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font:700 26px Rubik,sans-serif;color:#fff;background:var(--field)}
+.nm .av{width:48px;height:48px;font-size:20px}
+.nm{min-height:96px;justify-content:center}
+.sm{width:28px;height:28px;font-size:13px;display:inline-grid;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px}
+.timer{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.timer .tb{flex:1;height:10px;background:var(--pick);border-radius:99px;overflow:hidden}
+.timer .tb i{display:block;height:100%;background:var(--field);border-radius:99px}
+.timer.low .tb i{background:var(--flame)}.timer.low b{color:var(--flame)}
+.timer b{font:700 22px Rubik,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.mus{position:fixed;top:10px;inset-inline-end:10px;z-index:50;display:flex;align-items:center;gap:6px;border:2px solid #fff;background:#0b6265;color:#fff;border-radius:999px;padding:6px 14px 6px 10px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.mus.off{background:#fff;color:#0b6265}
+.icon{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.hdr{display:flex;gap:8px;align-items:center}
+.me{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;margin:0 0 10px;min-height:28px}
+.me .lnk{color:#fff;padding:0 2px}
+.me .av{background:#fff;color:#0b6265}
+.me:empty{display:none}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+</head>
+<body>
+<button class="mus" id="musB" aria-label="Music"></button>
+<header>
+  <h1 id="title">ימיולדת שבט</h1>
+  <div class="hdr">
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lEn" aria-pressed="false">English</button>
+      <button id="lHe" aria-pressed="true">עברית</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="me" id="meBox"></div>
+  <div id="banner"></div>
+  <section class="card" id="stage"><p>טוען את המשחק…</p></section>
+  <section class="card" id="board" hidden></section>
+  <section class="card host" id="host" hidden></section>
+</main>
+<script>
+{
+// The family roster (names, photos, moderators) is the Hanukkah game's ../roster.enc.json, encrypted with the same game code.
+let ROSTER=[];
+const VOTE_SECONDS=45;
+const SESSION_MINUTES=30;   // auto logout this long after entering the code (waits for a running game to finish)
+const END_LOGOUT_SECONDS=600; // auto logout 10 minutes after the game ends, so everyone can read the leaderboards
+let ROOM=null;
+// Firebase web config (public identifiers, not secrets).
+const FB_CONFIG={apiKey:"AIzaSyDtE6mepEa1PkHeAl1NYLJAoPBhWm5PQK0",authDomain:"hanukkah-game-30cac.firebaseapp.com",databaseURL:"https://hanukkah-game-30cac-default-rtdb.europe-west1.firebasedatabase.app",projectId:"hanukkah-game-30cac",appId:"1:798011474237:web:c16202c8d51726e5c28554"};
+
+const CATS=[["Who in the family…","מי במשפחה…"]];
+const Q=[
+[0,"Who sleeps in the latest?","מי ישן עד הכי מאוחר?"],
+[0,"Who is the best cook?","מי הכי בשלן?"],
+[0,"Who is the thriftiest?","מי הכי חסכן?"],
+[0,"Who is least in favor of this game?","מי הכי לא בעד המשחק הזה?"],
+[0,"Who is the most junior?","מי הכי זוטר?"],
+[0,"Who is the most dramatic?","מי הכי דרמטי?"],
+[0,"Who loves taking photos the most?","מי הכי אוהב לצלם?"],
+[0,"Who hates being photographed the most?","מי הכי שונא להצטלם?"],
+[0,"Who sings the most off-key?","מי הכי מזייף בשירה?"],
+[0,"Who is the most stubborn?","מי הכי עקשן?"],
+[0,"Who is the most addicted to their phone?","מי הכי מכור לטלפון?"],
+[0,"Who is the shyest?","מי הכי ביישן?"],
+[0,"Whose personality is most like Mom's?","מי הכי דומה לאמא באופי?"],
+[0,"Whose personality is most like Dad's?","מי הכי דומה לאבא באופי?"],
+[0,"Who cried the most as a baby?","מי הכי בכה כשהיה תינוק?"],
+[0,"Who was always late for the ride?","מי תמיד איחר להסעה?"],
+[0,"Who fights with their siblings the most?","מי הכי רב עם האחים?"],
+[0,"Who calls Mom the most?","מי הכי מתקשר לאמא?"],
+[0,"Who complained \"are we there yet?\" the most on trips?","מי הכי התלונן בנסיעות מתי מגיעים?"],
+[0,"Who stays to help clean up at the end the most?","מי הכי נשאר לעזור לנקות בסוף?"],
+[0,"Who likes hugs the least?","מי הכי פחות אוהב חיבוקים?"],
+[0,"Who is most like their brother or sister?","מי הכי דומה לאח או לאחות?"],
+[0,"Who loves reading books the most?","מי הכי אוהב לקרוא ספרים?"],
+[0,"Who laughs the loudest?","מי צוחק הכי בקול?"],
+[0,"Who loves asking questions the most?","מי הכי אוהב לשאול שאלות?"],
+[0,"Who clears the table the most?","מי מפנה הכי הרבה?"],
+[0,"Who is the hardest to buy a gift for?","מי הכי קשה לתת לו מתנה?"],
+[0,"Who suffers from the cold the most?","מי הכי סובל מקור?"],
+[0,"Who suffers from the heat the most?","מי הכי סובל מחום?"],
+[0,"Who falls asleep in the car the most?","מי הכי נרדם ברכב?"],
+[0,"Who has the most friends?","למי יש הכי הרבה חברים?"],
+[0,"Who eats the slowest?","מי אוכל הכי לאט?"],
+[0,"Who runs away from the kitchen the most?","מי הכי בורח מהמטבח?"],
+[0,"Who plays with the nieces and nephews the most?","מי הכי משחק עם האחיינים?"],
+[0,"Who most needs to say the new word?","מי הכי חייב להגיד את המילה החדשה?"],
+[0,"Who gets offended the fastest?","מי נעלב הכי מהר?"],
+[0,"Who changes their mind midway the most?","מי הכי משנה דעה באמצע?"],
+[0,"Who saves the best chair for themselves?","מי שומר לעצמו את הכיסא הכי טוב?"],
+[0,"Who asks if anyone wants some while hoping they'll say no?","מי הכי שואל אם מישהו רוצה ומקווה שיגידו לא?"],
+[0,"Who shows videos from their phone the most?","מי הכי מראה סרטונים מהטלפון?"],
+[0,"Who tells the same story at every get-together?","מי מספר אותו סיפור בכל מפגש?"]];
+const TV=[
+["איזה חודש עברי בא מיד אחרי טבת?","Which Hebrew month comes right after Tevet?",[["שבט","Shevat"],["כסלו","Kislev"],["ניסן","Nisan"],["חשוון","Cheshvan"]]],
+["איזה חודש עברי בא אחרי שבט?","Which Hebrew month comes after Shevat?",[["אדר","Adar"],["טבת","Tevet"],["סיוון","Sivan"],["אלול","Elul"]]],
+["איזה חג חל בחודש שבט?","Which holiday falls in the month of Shevat?",[["ט״ו בשבט","Tu BiShvat"],["פורים","Purim"],["ל״ג בעומר","Lag BaOmer"],["שבועות","Shavuot"]]],
+["ט״ו בשבט הוא ראש השנה של מי?","Tu BiShvat is the new year of what?",[["האילנות","The trees"],["המלכים","The kings"],["הפרחים","The flowers"],["הציפורים","The birds"]]],
+["באיזה יום בחודש חל ט״ו בשבט?","On which day of the month is Tu BiShvat?",[["15","15"],["10","10"],["14","14"],["18","18"]]],
+["כמה ימים יש בחודש שבט?","How many days are there in the month of Shevat?",[["30","30"],["29","29"],["31","31"],["28","28"]]],
+["מה המזל של חודש שבט?","What is the zodiac sign of the month of Shevat?",[["דלי","Aquarius"],["אריה","Leo"],["דגים","Pisces"],["טלה","Aries"]]],
+["לפי בית שמאי, מתי ראש השנה לאילן?","According to Beit Shammai, when is the new year of the trees?",[["א׳ בשבט","1 Shevat"],["ט״ו בשבט","15 Shevat"],["א׳ בניסן","1 Nisan"],["ט״ו באב","15 Av"]]],
+["איזה עץ מפורסם בפריחה שלו סביב ט״ו בשבט?","Which tree is famous for blossoming around Tu BiShvat?",[["השקד","Almond"],["הזית","Olive"],["התמר","Date palm"],["הרימון","Pomegranate"]]],
+["השלימו: ״השקדייה פורחת, ושמש פז ___״","Complete: \"Hashkediya porachat, veshemesh paz ___\"",[["זורחת","zorachat"],["שוקעת","shoka'at"],["בורחת","borachat"],["שמחה","smecha"]]],
+["בכמה מינים נשתבחה ארץ ישראל?","With how many species is the Land of Israel praised?",[["7","7"],["4","4"],["5","5"],["12","12"]]],
+["מה מהבאים לא נמנה עם שבעת המינים?","Which of these is not one of the Seven Species?",[["שקד","Almond"],["רימון","Pomegranate"],["תאנה","Fig"],["גפן","Grape"]]],
+["למה הכוונה ב״דבש״ שבשבעת המינים?","What does the \"honey\" in the Seven Species refer to?",[["תמרים","Dates"],["דבורים","Bees"],["תאנים","Figs"],["ענבים","Grapes"]]],
+["כמה כוסות יין שותים בסדר ט״ו בשבט?","How many cups of wine are drunk at a Tu BiShvat seder?",[["4","4"],["2","2"],["3","3"],["7","7"]]],
+["איזה ארגון מזוהה עם נטיעת עצים בישראל?","Which organization is known for planting trees in Israel?",[["קק״ל","KKL-JNF"],["מגן דוד אדום","Magen David Adom"],["אגד","Egged"],["תנובה","Tnuva"]]],
+["אם סופרים מניסן, איזה מספר בסדר החודשים הוא שבט?","Counting from Nisan, what number month is Shevat?",[["11","11"],["5","5"],["7","7"],["9","9"]]],
+["איזה פרי יבש מכונה ״בוקסר״ ונאכל בט״ו בשבט?","Which dried fruit is called \"bokser\" and eaten on Tu BiShvat?",[["חרוב","Carob"],["תאנה","Fig"],["משמש","Apricot"],["צימוק","Raisin"]]],
+["לפי הסיפור על חוני המעגל, אחרי כמה שנים החרוב נותן פרי?","In the story of Honi the Circle-Maker, after how many years does a carob tree bear fruit?",[["70","70"],["7","7"],["18","18"],["40","40"]]],
+["איזה מוסד ישראלי חוגג יום הולדת בט״ו בשבט?","Which Israeli institution celebrates its birthday on Tu BiShvat?",[["הכנסת","The Knesset"],["הבימה","Habima Theatre"],["בנק ישראל","The Bank of Israel"],["קול ישראל","Kol Yisrael radio"]]],
+["איזו שבת מיוחדת חלה בחודש שבט?","Which special Shabbat falls in the month of Shevat?",[["שבת שירה","Shabbat Shira"],["שבת הגדול","Shabbat HaGadol"],["שבת שובה","Shabbat Shuva"],["שבת נחמו","Shabbat Nachamu"]]],
+["באיזה יום לבריאה נבראו העצים?","On which day of Creation were the trees created?",[["היום השלישי","The third day"],["היום הראשון","The first day"],["היום החמישי","The fifth day"],["היום השישי","The sixth day"]]],
+["באיזה גיל חוגגים בר מצווה?","At what age is a bar mitzvah celebrated?",[["13","13"],["12","12"],["15","15"],["18","18"]]],
+["באיזה גיל חוגגים בדרך כלל בת מצווה?","At what age is a bat mitzvah usually celebrated?",[["12","12"],["10","10"],["14","14"],["16","16"]]],
+["עד איזה גיל נהוג לאחל לחוגגי יום הולדת?","Until what age do we traditionally wish people to live?",[["120","120"],["100","100"],["99","99"],["180","180"]]],
+["מי חי בדיוק 120 שנה, לפי התורה?","Who lived exactly 120 years, according to the Torah?",[["משה רבנו","Moses"],["אברהם","Abraham"],["נח","Noah"],["יעקב","Jacob"]]],
+["מי חי הכי הרבה שנים בתנ״ך?","Who lived the longest in the Bible?",[["מתושלח","Methuselah"],["אדם הראשון","Adam"],["נח","Noah"],["אברהם","Abraham"]]],
+["בן כמה היה מתושלח במותו?","How old was Methuselah when he died?",[["969","969"],["777","777"],["500","500"],["999","999"]]],
+["פרקי אבות: ״בן ארבעים ל___״","Pirkei Avot: \"At forty, ___\"",[["בינה","Understanding"],["עצה","Counsel"],["כוח","Strength"],["חופה","Marriage"]]],
+["פרקי אבות: ״בן שמונים ל___״","Pirkei Avot: \"At eighty, ___\"",[["גבורה","Might"],["זקנה","Old age"],["חכמה","Wisdom"],["משנה","Mishnah"]]],
+["פרקי אבות: ״בן שלושים ל___״","Pirkei Avot: \"At thirty, ___\"",[["כוח","Strength"],["בינה","Understanding"],["מקרא","Scripture"],["שיבה","Ripe old age"]]],
+["מי ערך משתה ביום ההולדת שלו, לפי ספר בראשית?","Who held a feast on his birthday, according to Genesis?",[["פרעה","Pharaoh"],["יוסף","Joseph"],["לבן","Laban"],["עשו","Esau"]]],
+["בת כמה הייתה שרה כשיצחק נולד?","How old was Sarah when Isaac was born?",[["90","90"],["70","70"],["80","80"],["127","127"]]],
+["בן כמה היה אברהם כשיצחק נולד?","How old was Abraham when Isaac was born?",[["100","100"],["75","75"],["86","86"],["120","120"]]],
+["מי היה אחיו התאום של יעקב?","Who was Jacob's twin brother?",[["עשו","Esau"],["לבן","Laban"],["ישמעאל","Ishmael"],["בנימין","Benjamin"]]],
+["בערך כל כמה שנים יום ההולדת העברי והלועזי נפגשים?","About every how many years do your Hebrew and Gregorian birthdays meet?",[["19","19"],["7","7"],["12","12"],["50","50"]]],
+["מי שנולד בתאריך הזה חוגג יום הולדת ״אמיתי״ רק אחת לכמה שנים:","Someone born on this date gets a \"real\" birthday only once every few years:",[["29 בפברואר","February 29"],["31 בינואר","January 31"],["1 בינואר","January 1"],["30 באפריל","April 30"]]],
+["על שם מי נקרא חודש ינואר?","Who is the month of January named after?",[["האל הרומי יאנוס","The Roman god Janus"],["יוליוס קיסר","Julius Caesar"],["הקיסר אוגוסטוס","Emperor Augustus"],["האל הרומי מרס","The Roman god Mars"]]],
+["מה אבן החן של חודש ינואר?","What is the birthstone of January?",[["גרנט","Garnet"],["יהלום","Diamond"],["אמרלד","Emerald"],["ספיר","Sapphire"]]],
+["מה המזל של מי שנולד ב־5 בינואר?","What is the zodiac sign of someone born on January 5?",[["גדי","Capricorn"],["סרטן","Cancer"],["מאזניים","Libra"],["תאומים","Gemini"]]],
+["כמה אנשים מספיקים כדי שיהיה סיכוי של יותר מ־50% ששניים נולדו באותו תאריך?","How many people are enough for a better than 50% chance that two share a birthday?",[["23","23"],["100","100"],["183","183"],["366","366"]]],
+["מה היו המילים המקוריות של המנגינה של Happy Birthday?","What were the original words to the \"Happy Birthday\" tune?",[["בוקר טוב לכולם","Good Morning to All"],["לילה טוב ילדים","Good Night Children"],["שנה טובה","Happy New Year"],["ברוכים הבאים","Welcome Everyone"]]],
+["כמה פעמים נהוג להרים ילד על כיסא ביום ההולדת?","How many times is a birthday child traditionally lifted on a chair?",[["כמספר שנותיו, ועוד אחת לשנה הבאה","Once per year of age, plus one for next year"],["שלוש פעמים","Three times"],["שבע פעמים","Seven times"],["פעם אחת","Once"]]],
+["מה שמים לילדי הגן על הראש בחגיגת יום הולדת?","What do kindergarten children wear on their heads at a birthday party in Israel?",[["זר","A wreath"],["קסדה","A helmet"],["צעיף","A scarf"],["סלסלה","A basket"]]],
+["באיזו מדינה שוברים פיניאטה מלאה בממתקים ביום הולדת?","In which country do people break a candy-filled piñata on birthdays?",[["מקסיקו","Mexico"],["יפן","Japan"],["נורווגיה","Norway"],["מצרים","Egypt"]]],
+["כמה חודשים יש בשנה עברית מעוברת?","How many months are there in a Hebrew leap year?",[["13","13"],["12","12"],["14","14"],["11","11"]]],
+["בן כמה בערך מי שחי כבר 10,000 ימים?","About how old is someone who has lived 10,000 days?",[["27","27"],["10","10"],["45","45"],["60","60"]]],
+["איך נקראת חגיגה של 50 שנה?","What is a 50-year celebration called?",[["יובל","Jubilee (Yovel)"],["עשור","Decade (Asor)"],["שמיטה","Shmita"],["מניין","Minyan"]]],
+["מה הגימטריה של המילה ״חי״?","What is the numerical value of the word \"Chai\"?",[["18","18"],["13","13"],["26","26"],["36","36"]]]];
+const T={
+title:["January Birthday Celebration","ימיולדת שבט"],
+loading:["Loading the game…","טוען את המשחק…"],
+gateH:["Enter the game code","הכניסו את קוד המשחק"],gateP:["Ask the family for the code. You only need it once on each phone.","בקשו את הקוד מהמשפחה. צריך להקליד אותו רק פעם אחת בכל טלפון."],gatePh:["Game code","קוד משחק"],gateBtn:["Enter","כניסה"],gateErr:["That code isn't right. Try again.","הקוד לא נכון. נסו שוב."],out:["You were logged out. Enter the code to play again.","יצאתם מהמשחק. הכניסו את הקוד כדי לשחק שוב."],endOut:["Everyone will be logged out in 10 minutes.","בעוד 10 דקות כולם יוצאו מהמשחק."],
+whoH:["Who are you?","מי את/ה?"],whoP:["Tap your name to join the game.","לחצו על השם שלכם כדי להצטרף למשחק."],
+notMe:["Not you?","לא את/ה?"],logout:["Log out","יציאה"],
+online:["Here now","מחוברים עכשיו"],
+waitMod:["Waiting for the moderator to start.","מחכים למנחה שיתחיל את המשחק."],
+modIs:["Moderator: {m}","מנחה: {m}"],
+shuffle:["Shuffle the questions","ערבוב השאלות"],start:["Start the game","התחלת המשחק"],
+qOf:["Question {a} of {b}","שאלה {a} מתוך {b}"],
+vote:["Vote","הצבעה"],change:["Change my vote","שינוי ההצבעה"],
+yourVote:["Your vote is in. You can change it until time runs out.","ההצבעה שלך נקלטה. אפשר לשנות עד שהזמן נגמר."],
+timeUp:["Time's up! Waiting for the moderator.","הזמן נגמר! מחכים למנחה."],
+votesIn:["{n} of {t} voted","{n} מתוך {t} הצביעו"],
+reveal:["Reveal now","לחשוף עכשיו"],next:["Next question","השאלה הבאה"],finish:["See final results","לתוצאות הסופיות"],
+more:["+30 seconds","עוד 30 שניות"],
+story:["Tell us the story!","ספרו לנו את הסיפור!"],tie:["It's a tie!","תיקו!"],noVotes:["No votes this round.","לא היו הצבעות בסבב הזה."],
+board:["Points: who voted with the majority","ניקוד: מי הצביע הכי הרבה כמו הרוב"],champ:["Champion","האלוף/ה"],tvH:["Meanwhile, a birthday question","בינתיים, שאלת יום הולדת"],tvDone:["Answer saved. Results at the end of the game!","התשובה נשמרה. התוצאות בסוף המשחק!"],tvBoard:["Birthday trivia","טריוויה של יום הולדת"],tvOf:["{n} of {t} correct","{n} מתוך {t} נכונות"],champs:["Champions","האלופים"],pts:["points","נקודות"],
+endH:["That's the whole list. Happy birthday!","סיימנו את כל השאלות. יום הולדת שמח!"],
+again:["New game","משחק חדש"],
+hostH:["Moderator controls","כפתורי המנחה"],
+skip:["Skip this question","דילוג על השאלה"],end:["End the game","סיום המשחק"],
+slow:["Can't reach the game yet. Check the internet connection.","עדיין אין חיבור למשחק. בדקו את החיבור לאינטרנט."],
+musOn:["Music on","מוזיקה פועלת"],musOff:["Music off","מוזיקה כבויה"],muteL:["Mute music","השתקת מוזיקה"],playL:["Turn music on","הפעלת מוזיקה"],
+someone:["Someone","מישהו"]};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let L=ls.get('bday-lang')==='en'?0:1;
+const t=(k,o={})=>T[k][L].replace(/\{(\w)\}/g,(_,v)=>o[v]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const byId=id=>ROSTER.find(p=>p.id===id);
+const av=(p,cls='')=>p&&p.photo?`<img class="av ${cls}" src="${esc(p.photo)}" alt="">`:`<span class="av ${cls}" aria-hidden="true">${esc(p?p.name.slice(0,1):'?')}</span>`;
+
+let rdb=null,roomRef=null,offset=0;
+let me=null,gateErr='',unlocking=false;
+let S={phase:'lobby',order:[],i:0,round:0,tally:{},shuffle:true,endsAt:0};
+let votes={},online={},pick={a:null,b:null},editing=false,flash='',busy=false,loaded=false;
+const isMod=()=>!!(me&&me.mod);
+const now=()=>Date.now()+offset;
+const q=()=>Q[S.order[S.i]];
+const roundVotes=()=>Object.entries(votes).filter(([id,v])=>v&&+v.round===S.round&&byId(id)).map(([id,v])=>({id,a:v.a==null?null:String(v.a),b:v.b==null?null:String(v.b)}));
+const mine=()=>me&&roundVotes().find(v=>v.id===me.id);
+const left=()=>Math.max(0,Math.ceil((S.endsAt-now())/1000));
+const open=()=>S.phase==='vote'&&left()>0;
+
+// ---- music: a soft original loop made with WebAudio, plays while voting is open ----
+let actx=null,musicOn=ls.get('bday-music')!=='off',mTimer=null,mStep=0;
+const _=null;
+// 3/4 time in eighth notes, 16 bars: Happy Birthday (public domain), then an original answering tune
+const MEL=[69,_,67,_,72,_, 71,_,_,_,67,67, 69,_,67,_,74,_, 72,_,_,_,67,67, 79,_,76,_,72,_, 71,_,69,_,77,77, 76,_,72,_,74,_, 72,_,_,_,_,_,
+ 76,_,74,_,72,_, 74,_,_,_,71,_, 72,_,71,_,69,_, 67,_,_,_,_,_, 69,_,72,_,77,_, 76,_,74,_,72,_, 71,_,74,_,71,_, 72,_,_,_,67,67];
+const BAS=[48,43,43,43, 43,48,41,43, 48,43,45,48, 41,48,43,48]; // one root per bar
+function tone(m,dur,vol,type){if(m==null)return;const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime;o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+.05)}
+function musicTick(){const i=mStep%MEL.length,b=BAS[Math.floor(i/6)];tone(MEL[i],MEL[(i+1)%MEL.length]==null?.9:.45,.05,'triangle');if(i%6===0)tone(b,.8,.05,'sine');else if(i%2===0){tone(b+12,.3,.02,'sine');tone(b+19,.3,.02,'sine')}mStep++}
+// iPhone: play even when the ring/silent switch is on silent (Safari 17+)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function newCtx(){const c=new(window.AudioContext||window.webkitAudioContext)();c.onstatechange=()=>syncMusic();return c}
+// Browsers only allow sound after a tap, so every tap/key tries to (re)start the audio
+function unlockAudio(){try{if(!actx)actx=newCtx();if(actx.state!=='running')actx.resume().then(syncMusic,()=>{})}catch(e){actx=null}}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{unlockAudio();syncMusic()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().then(syncMusic,()=>{})});
+window.musicState=()=>({synth:!!mTimer,ctx:actx&&actx.state});
+const gameOn=()=>['vote','reveal','end'].includes(S.phase);
+function syncMusic(){
+  const want=musicOn&&actx&&actx.state==='running'&&me&&gameOn(); // whole game, every screen, until logout
+  if(want&&!mTimer){mStep=0;mTimer=setInterval(musicTick,250)}else if(!want&&mTimer){clearInterval(mTimer);mTimer=null}
+}
+
+// Birthday cake with eight lit candles
+function cake(){
+  const xs=[125,155,185,215,245,275,305,335],cs=['#ff5d8f','#2ec4b6','#ffbf3f','#5b8def'];
+  return `<svg class="cake" viewBox="0 0 460 190" aria-hidden="true">
+  ${xs.map((x,i)=>`<rect x="${x-5}" y="42" width="10" height="36" rx="3" fill="${cs[i%4]}"/><g><ellipse cx="${x}" cy="29" rx="6.5" ry="12" fill="#ff7a2b"/><ellipse cx="${x}" cy="33" rx="3.2" ry="6.5" fill="#ffe08a"/></g>`).join('')}
+  <rect x="60" y="174" width="340" height="10" rx="5" fill="#cfd8e6"/>
+  <rect x="80" y="124" width="300" height="50" rx="8" fill="#ffbf3f"/><rect x="100" y="76" width="260" height="52" rx="8" fill="#ff8fb3"/>
+  <path d="M100 84q0-8 8-8h244q8 0 8 8v10q-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0-13 18-26 0z" fill="#fff" stroke="#f0cfdc" stroke-width="1.5"/>
+  ${[105,145,185,230,275,315,355].map((x,i)=>`<circle cx="${x}" cy="149" r="7" fill="${cs[(i+1)%4===2?0:(i+1)%4]}"/>`).join('')}</svg>`;
+}
+
+function tallyOf(key,vs){const m={};ROSTER.forEach(p=>m[p.id]=0);vs.forEach(v=>{if(v[key]!=null&&v[key] in m)m[v[key]]++});return m}
+function nameBtns(key,dis){return `<div class="names">${ROSTER.map(p=>`<button class="nm" data-k="${key}" data-id="${p.id}" aria-pressed="${pick[key]===p.id}" ${dis?'disabled':''}>${av(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`}
+function bars(key,vs,label){
+  const m=tallyOf(key,vs),arr=Object.entries(m).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...arr.map(a=>a[1]));
+  const top=arr[0]?arr[0][1]:0,win=arr.filter(a=>a[1]===top&&top>0).map(a=>a[0]);
+  let h=label?`<p class="role">${esc(label)}</p>`:'';
+  h+=top?`<p class="winner">${win.length>1?esc(t('tie'))+' ':''}${win.map(id=>av(byId(id),'sm')+' '+esc(byId(id).name)).join(' & ')}</p>`:`<p class="note">${esc(t('noVotes'))}</p>`;
+  h+=arr.filter(a=>a[1]>0||arr.length<=12).map(([id,c])=>`<div class="bar${win.includes(id)?' win':''}"><span class="n">${esc(byId(id).name)}</span><span class="t"><i style="width:${c/max*100}%"></i></span><span class="c">${c}</span></div>`).join('');
+  return h;
+}
+function timerHtml(){const s=left(),pct=Math.min(100,s/VOTE_SECONDS*100);return `<div class="timer${s<=10?' low':''}" id="tmr"><span class="tb"><i style="width:${pct}%"></i></span><b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b></div>`}
+
+function render(){
+  document.documentElement.lang=L?'he':'en';document.documentElement.dir=L?'rtl':'ltr';
+  $('title').innerHTML=`${esc(t('title'))}<small>${esc(T.title[1-L])}</small>`;document.title=T.title[1]+' | '+T.title[0];
+  $('lEn').setAttribute('aria-pressed',!L);$('lHe').setAttribute('aria-pressed',!!L);
+  $('musB').innerHTML=musicOn?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  $('musB').innerHTML+=`<span>${esc(t(musicOn?'muteL':'playL'))}</span>`;$('musB').className='mus'+(musicOn?'':' off');$('musB').setAttribute('aria-label',t(musicOn?'musOn':'musOff'));$('musB').title=t(musicOn?'musOn':'musOff');
+  const outB=`<button class="lnk" id="logoutB">${esc(t('logout'))}</button>`;
+  $('meBox').innerHTML=me?`${av(me,'sm')}<span>${esc(me.name)}</span> · <button class="lnk" id="notMe">${esc(t('notMe'))}</button> · ${outB}`:(ROSTER.length?outB:'');
+  $('banner').innerHTML=flash?`<div class="banner">${esc(T[flash]?t(flash):flash)}</div>`:'';
+  const st=$('stage'),hs=$('host'),bd=$('board');let h='',hh='';
+  if(!ROSTER.length){
+    st.innerHTML=`<h2>${esc(t('gateH'))}</h2><p class="note">${esc(t('gateP'))}</p><form id="gateF" class="row"><input type="password" id="gateIn" placeholder="${esc(t('gatePh'))}" autocomplete="off" ${unlocking?'disabled':''}><button class="btn" ${unlocking?'disabled':''}>${esc(t('gateBtn'))}</button></form>${gateErr?`<p class="note" style="color:var(--flame)">${esc(t(gateErr))}</p>`:''}`;
+    hs.hidden=true;bd.hidden=true;return;
+  }
+  if(!me){
+    st.innerHTML=`<h2>${esc(t('whoH'))}</h2><p class="note">${esc(t('whoP'))}</p><div class="who">${ROSTER.map(p=>`<button data-me="${p.id}">${av(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
+    hs.hidden=true;bd.hidden=true;syncMusic();return;
+  }
+  if(!loaded){st.innerHTML=`<p>${esc(t('loading'))}</p>`;hs.hidden=true;bd.hidden=true;return}
+  const here=ROSTER.filter(p=>online[p.id]);
+  const mods=ROSTER.filter(p=>p.mod).map(p=>p.name).join(', ');
+  if(S.phase==='lobby'){
+    h=`${cake()}<h2>${esc(t('online'))} (${here.length}/${ROSTER.length})</h2><div class="voted">${here.map(p=>`<span class="chip">${av(p,'sm')}${esc(p.name)}</span>`).join('')}</div>`;
+    h+=isMod()?'':`<p class="note">${esc(t('waitMod'))}</p><p class="note">${esc(t('modIs',{m:mods}))}</p>`;
+    if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><label class="ck"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> ${esc(t('shuffle'))}</label><div class="row"><button class="btn hot" id="startB">${esc(t('start'))}</button></div>`;
+  }else if(S.phase==='end'){
+    h=`${cake()}<p class="q">${esc(t('endH'))}</p>${endTimer?`<p class="note">${esc(t('endOut'))}</p>`:''}`;
+    const ts=tvScores();if(ts.length){let rk=0,pv=null;const rows=ts.map((r,i)=>{if(r.n!==pv){rk=i+1;pv=r.n}return{...r,rk}});
+      h+=`<div class="tvb"><h2>🎂 ${esc(t('tvBoard'))}</h2><ol class="lb">${rows.map(r=>`<li class="r${r.rk}"><span class="md">${['🥇','🥈','🥉'][r.rk-1]||r.rk}</span>${av(byId(r.id),'sm')} <bdi>${esc(byId(r.id).name)}</bdi><span class="pt">${esc(t('tvOf',{n:r.n,t:r.tot}))}</span></li>`).join('')}</ol></div>`}
+    if(isMod())hh=`<div class="row"><button class="btn hot" id="againB">${esc(t('again'))}</button></div>`;
+  }else{
+    const qq=q(),rv=roundVotes(),n=rv.length,mv=mine(),op=open();
+    h=cake()+`<div class="meta"><span>${esc(CATS[qq[0]][L])}</span><span class="qn">${esc(t('qOf',{a:S.i+1,b:S.order.length}))}</span></div><p class="q">${esc(qq[1+L])}</p>`;
+    if(S.phase==='vote'){
+      h+=timerHtml();
+      if(op&&(!mv||editing)){
+        if(qq[3])h+=`<p class="role">${esc(qq[3][0][L])}</p>${nameBtns('a')}<p class="role">${esc(qq[3][1][L])}</p>${nameBtns('b')}`;else h+=nameBtns('a');
+        h+=`<div class="row"><button class="btn" id="voteB" ${pick.a&&(!qq[3]||pick.b)&&!busy?'':'disabled'}>${esc(t('vote'))}</button></div>`;
+      }else if(op)h+=`<p>${esc(t('yourVote'))}</p><div class="row"><button class="btn alt" id="chgB">${esc(t('change'))}</button></div>`+tvHtml();
+      else h+=`<p><b>${esc(t('timeUp'))}</b></p>`;
+      h+=`<p class="note">${esc(t('votesIn',{n,t:Math.max(n,here.length)}))}</p><div class="voted">${rv.map(v=>`<span class="chip">${av(byId(v.id),'sm')}${esc(byId(v.id).name)}</span>`).join('')}</div>`;
+      if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="revB">${esc(t('reveal'))}</button><button class="btn alt" id="moreB">${esc(t('more'))}</button><button class="btn alt" id="skipB">${esc(t('skip'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
+    }else{
+      h+=qq[3]?bars('a',rv,qq[3][0][L])+bars('b',rv,qq[3][1][L]):bars('a',rv);
+      if(n)h+=`<p class="note">${esc(t('story'))}</p>`;
+      h+=tvHtml();
+      if(isMod())hh=`<h2>${esc(t('hostH'))}</h2><div class="row"><button class="btn hot" id="nextB">${esc(t(S.i+1<S.order.length?'next':'finish'))}</button></div><div class="row"><button class="btn alt" id="endB">${esc(t('end'))}</button></div>`;
+    }
+  }
+  st.innerHTML=h;hs.innerHTML=hh;hs.hidden=!hh;
+  // Bring a new trivia question into view right away (once per question)
+  const tvc=st.querySelector('.tv .tvo');if(tvc&&tvSeen!==S.game+':'+S.i){tvSeen=S.game+':'+S.i;requestAnimationFrame(()=>tvc.closest('.tv').scrollIntoView({block:'start'}))}
+  const tl=Object.entries(S.tally||{}).filter(a=>a[1]>0&&byId(a[0])).sort((a,b)=>b[1]-a[1]);
+  bd.hidden=!tl.length||S.phase==='lobby';
+  // Rank with ties sharing a place; medals for the top three places
+  let rk=0,prev=null;const rows=tl.map(([id,c],i)=>{if(c!==prev){rk=i+1;prev=c}return{id,c,rk}});
+  const md=r=>['🥇','🥈','🥉'][r-1]||String(r),fin=S.phase==='end';
+  const tops=rows.filter(r=>r.rk===1);
+  bd.className='card'+(fin?' fest':'');
+  bd.innerHTML=(fin&&tops.length?`<div class="champ"><span class="crown">👑</span>${tops.map(r=>av(byId(r.id))).join('')}<b>${tops.map(r=>esc(byId(r.id).name)).join(' & ')}</b><span>${esc(t(tops.length>1?'champs':'champ'))} · ${tops[0].c} ${esc(t('pts'))}</span></div>`:'')+
+    `<h2>${esc(t('board'))}</h2><ol class="lb">${rows.map(r=>`<li class="r${r.rk}"><span class="md">${md(r.rk)}</span>${av(byId(r.id),'sm')} <bdi>${esc(byId(r.id).name)}</bdi><span class="pt">${r.c}</span></li>`).join('')}</ol>`;
+  if(fin&&tops.length&&!confettiDone){confettiDone=true;confetti()}
+  if(!fin)confettiDone=false;
+  syncMusic();
+}
+
+function ser(st){return{game:st.game||0,phase:st.phase,order:st.order,i:st.i,round:st.round,shuffle:st.shuffle,endsAt:st.endsAt||0,tally:st.tally||{}}}
+async function save(next){const prev=S;S=Object.assign({},S,next);render();try{await roomRef.child('state').set(ser(S))}catch(e){S=prev;flash=String(e.message||e);render()}}
+function shuffled(n,sh){const a=[...Array(n).keys()];if(sh)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function winnersOf(vs){const out=[];for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)for(const id in m)if(m[id]===top)out.push(id)}return out}
+let revealing=false,confettiDone=false,tvSeen='';
+// ---- Birthday / Shevat trivia side game ----
+// Each player gets a different trivia question per round (offset by roster position), never repeating within a game.
+// Answers ride along in the player's vote record (votes/pN/tv) and are only scored on the end screen.
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function tvPerm(){const r=rng(S.game||1),a=[...TV.keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tvFor(pid,i){const k=Math.max(0,ROSTER.findIndex(p=>p.id===pid));return tvPerm()[(i+k*3)%TV.length]}
+function tvOpts(pid,ti){const r=rng((S.game||1)^(ti*7919)^(+pid.slice(1)*104729)),a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tvOf(pid){const v=votes[pid];const tv=v&&v.tv;return tv&&+tv.g===S.game&&tv.a&&typeof tv.a==='object'?tv.a:{}}
+function tvHtml(){if(!me||!mine())return '';const a=tvOf(me.id),key='q'+S.i;if(key in a)return `<div class="tv"><p class="note">✔ ${esc(t('tvDone'))}</p></div>`;
+  const ti=tvFor(me.id,S.i),x=TV[ti];
+  return `<div class="tv"><h3>🎂 ${esc(t('tvH'))}</h3><p class="tq">${esc(x[L?0:1])}</p><div class="tvo">${tvOpts(me.id,ti).map(o=>`<button class="btn alt" data-tv="${o}">${esc(x[2][o][L?0:1])}</button>`).join('')}</div></div>`}
+function tvScores(){return ROSTER.map(p=>{const a=tvOf(p.id);let n=0,tot=0;for(const k in a){const i=+k.slice(1);if(!(i>=0))continue;tot++;if(+a[k]===0&&TV[tvFor(p.id,i)])n++}return{id:p.id,n,tot}}).filter(r=>r.tot>0).sort((x,y)=>y.n-x.n||x.tot-y.tot)}
+// Festive confetti for the final leaderboard: coloured dots plus balloons, gifts and cakes
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const bits=['✨','🎈','🎉','🎁','🧁','🎂','🟡','🔵','🟠'];
+  for(let i=0;i<36;i++){const e=document.createElement('span');e.className='cf';e.textContent=bits[i%bits.length];
+    e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2.5+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*2.5+'s';e.style.fontSize=(12+Math.random()*10)+'px';e.style.opacity=.85;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),7000)}}
+async function doReveal(){if(revealing||S.phase!=='vote')return;revealing=true;const tl=Object.assign({},S.tally);// Score: a point to every voter who picked the person with the most votes (for each role; ties all count)
+  const vs=roundVotes();for(const k of q()[3]?['a','b']:['a']){const m=tallyOf(k,vs),top=Math.max(0,...Object.values(m));if(top>0)vs.forEach(v=>{if(v[k]!=null&&m[v[k]]===top)tl[v.id]=(tl[v.id]||0)+1})}await save({phase:'reveal',tally:tl});revealing=false}
+const newVote=(extra)=>({phase:'vote',endsAt:now()+VOTE_SECONDS*1000,...extra});
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('button');if(!el)return;
+  unlockAudio();
+  if(el.id==='lEn'||el.id==='lHe'){L=el.id==='lHe'?1:0;ls.set('bday-lang',L?'he':'en');render();return}
+  if(el.id==='musB'){musicOn=!musicOn;ls.set('bday-music',musicOn?'on':'off');render();return}
+  if(el.dataset.me){me=byId(el.dataset.me);ls.set('bday-me',me.id);connect();render();return}
+  if(el.id==='logoutB'){logout();return}
+  if(el.id==='notMe'){if(roomRef&&me)roomRef.child('online/'+me.id).remove();me=null;ls.del('bday-me');render();return}
+  if(el.classList.contains('nm')){pick[el.dataset.k]=el.dataset.id;render();return}
+  if(el.id==='chgB'){editing=true;const m=mine();pick={a:m.a,b:m.b};render();return}
+  if(el.dataset.tv!=null&&me&&mine()){const a=Object.assign({},tvOf(me.id)),key='q'+S.i;if(key in a)return;a[key]=+el.dataset.tv;
+    try{await roomRef.child('votes/'+me.id+'/tv').set({g:S.game,a})}catch(err){flash=String(err.message||err)}render();return}
+  if(el.id==='voteB'){if(!open())return;busy=true;render();const v={round:S.round,a:pick.a};if(pick.b)v.b=pick.b;const ta=tvOf(me.id);if(Object.keys(ta).length)v.tv={g:S.game,a:ta};
+    try{await roomRef.child('votes/'+me.id).set(v);editing=false}catch(err){flash=String(err.message||err)}busy=false;render();return}
+  if(!isMod())return;
+  if(el.id==='startB'){pick={a:null,b:null};await save(newVote({game:Date.now(),order:shuffled(Q.length,S.shuffle),i:0,round:(S.round||0)+1,tally:{}}));return}
+  if(el.id==='revB'){await doReveal();return}
+  if(el.id==='moreB'){await save({endsAt:Math.max(now(),S.endsAt)+30000});return}
+  if(el.id==='nextB'||el.id==='skipB'){if(S.i+1<S.order.length)await save(newVote({i:S.i+1,round:S.round+1}));else await save({phase:'end'});return}
+  if(el.id==='endB'){await save({phase:'end'});return}
+  if(el.id==='againB'){await save({phase:'lobby'});return}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='gateF')return;e.preventDefault();unlockAudio();unlock($('gateIn').value,true)});
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(raw,typed){
+  const code=String(raw||'').trim().replace(/\s+/g,'');if(!code)return;
+  unlocking=true;gateErr='';render();
+  try{
+    const enc=await (await fetch('../roster.enc.json',{cache:'no-cache'})).json();
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
+    ROSTER=JSON.parse(new TextDecoder().decode(plain));
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room:birthday:'+code)));
+    ROOM=[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''); // 32 hex chars: unguessable without the code, and separate from the Hanukkah game's room
+    ls.set('bday-code',code);if(typed||!ls.get('bday-at'))ls.set('bday-at',String(Date.now()));ls.del('bday-out');if(flash==='out')flash='';me=byId(ls.get('bday-me')||'')||null;connect();
+  }catch(e){ROSTER=[];if(typed)gateErr='gateErr';else ls.del('bday-code')}
+  unlocking=false;render();
+}
+document.addEventListener('change',e=>{if(e.target.id==='shuf'&&isMod())save({shuffle:e.target.checked})});
+
+// once a second: update the countdown, close voting at zero, and let the moderator's phone reveal automatically
+setInterval(()=>{
+  if(S.phase!=='vote'||!me)return;
+  const tm=$('tmr');
+  if(tm){const s=left();tm.className='timer'+(s<=10?' low':'');tm.querySelector('i').style.width=Math.min(100,s/VOTE_SECONDS*100)+'%';tm.querySelector('b').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  if(!open()&&$('voteB')||!open()&&$('chgB'))render();
+  if(isMod()){const here=ROSTER.filter(p=>online[p.id]).length,n=roundVotes().length;if(!open()||(here>1&&n>=here))doReveal()}
+  syncMusic();
+},1000);
+
+let connected=false,prevPhase=null,endTimer=null;
+// Logs this phone out completely: forgets the code, the chosen name and the login time.
+function logout(){
+  try{if(roomRef&&me)roomRef.child('online/'+me.id).remove()}catch(e){}
+  ['bday-code','bday-me','bday-at'].forEach(k=>ls.del(k));ls.set('bday-out','1');
+  setTimeout(()=>location.reload(),300);
+}
+// Session limit: logged in longer than SESSION_MINUTES and no game round is running.
+function sessionExpired(){const at=+ls.get('bday-at')||0;return at&&Date.now()-at>SESSION_MINUTES*60000}
+// While a game is running or showing its results, keep the session fresh; the 30 minutes only count idle time in the lobby
+setInterval(()=>{if(!ROSTER.length)return;if(['vote','reveal','end'].includes(S.phase)){ls.set('bday-at',String(Date.now()));return}if(sessionExpired())logout()},5000);
+function connect(){
+  if(connected||!rdb||!me||!ROOM)return;connected=true;
+  roomRef=rdb.ref('rooms/'+ROOM);
+  const timer=setTimeout(()=>{flash='slow';render()},10000);
+  rdb.ref('.info/serverTimeOffset').on('value',s=>{offset=+s.val()||0});
+  rdb.ref('.info/connected').on('value',s=>{if(s.val()&&me){const r=roomRef.child('online/'+me.id);r.onDisconnect().remove();r.set(true)}});
+  roomRef.child('state').on('value',s=>{
+    clearTimeout(timer);if(flash==='slow')flash='';loaded=true;
+    const d=s.val()||{},r=S.round;
+    S={game:+d.game||0,phase:['lobby','vote','reveal','end'].includes(d.phase)?d.phase:'lobby',order:(Array.isArray(d.order)?d.order:Object.values(d.order||{})).map(Number).filter(n=>Q[n]),i:+d.i||0,round:+d.round||0,shuffle:d.shuffle!==false,endsAt:+d.endsAt||0,tally:d.tally&&typeof d.tally==='object'?d.tally:{}};
+    if(!S.order.length)S.order=shuffled(Q.length,false);
+    if(S.i>=S.order.length)S.i=0;
+    if(S.round!==r){pick={a:null,b:null};editing=false}
+    if(S.phase==='end'&&!endTimer)endTimer=setTimeout(logout,END_LOGOUT_SECONDS*1000);
+    if(S.phase!=='end'&&endTimer){clearTimeout(endTimer);endTimer=null}
+    prevPhase=S.phase;
+    render();
+  },e=>{clearTimeout(timer);flash=String(e.message||e);render()});
+  roomRef.child('votes').on('value',s=>{votes=s.val()||{};render()});
+  roomRef.child('online').on('value',s=>{online=s.val()||{};render()});
+}
+window.addEventListener('beforeunload',()=>{if(roomRef&&me)roomRef.child('online/'+me.id).remove()});
+
+try{firebase.initializeApp(FB_CONFIG);rdb=firebase.database()}catch(e){flash=String(e.message||e)}
+if(ls.get('bday-code')&&sessionExpired()){['bday-code','bday-me','bday-at'].forEach(k=>ls.del(k));ls.set('bday-out','1')}
+if(ls.get('bday-out'))flash='out';
+render();if(ls.get('bday-code'))unlock(ls.get('bday-code'),false);
+}
+</script>
+</body>
+</html>
